@@ -299,37 +299,29 @@ final service = di<TFLiteService>();
 
 ### 9.1 Page = Thin Shell
 Page widget hanya boleh berisi:
-- `Scaffold` dengan `backgroundColor`
-- `Center` + `FittedBox` untuk responsif landscape
+- `Scaffold` (header memakai `CustomAppBar`)
+- `SafeArea` untuk area notch
 - Delegate ke Section widget
 
 ```dart
 // ✅ BENAR
-class HomePage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      body: Center(
-        child: FittedBox(
-          fit: BoxFit.contain,
-          child: HomeSceneSection(onStartPressed: () => context.push('/choose')),
-        ),
-      ),
-    );
-  }
-}
+return const Scaffold(
+  appBar: CustomAppBar(title: 'Pilih Hewan'),
+  body: SafeArea(top: false, child: ChooseSceneSection()),
+);
 ```
 
-### 9.2 Artboard Fixed Size
-Semua scene sections menggunakan fixed artboard size `917 × 412` dengan `FittedBox`:
-```dart
-const artboardWidth = 917.0;
-const artboardHeight = 412.0;
+### 9.2 Layout Fleksibel (tanpa artboard tetap)
+Jangan mematok ukuran artboard. Gunakan `Expanded`/`Flexible`, `LayoutBuilder`,
+dan scroll jika ruang kurang. `FittedBox(fit: BoxFit.scaleDown)` boleh dipakai
+untuk satu blok konten, bukan untuk seluruh layar.
 
-// Section di-wrap dalam SizedBox fixed size
-SizedBox(width: artboardWidth, height: artboardHeight, child: ...)
-```
+Setiap layar wajib punya tes overflow (`testFitsAllScreens` di
+`test/support/screen.dart`).
+
+**Area tangkapan kanvas:** `DrawingCanvas` mengisi seluruh body di bawah header
+`AppDimensions.headerHeight`. Ukuran, warna latar, dan goresan dijaga oleh
+`test/drawing_capture_test.dart`.
 
 ### 9.3 RepaintBoundary
 Setiap section yang melakukan capture (`DrawingCanvas`) atau yang merupakan artboard statis harus di-wrap `RepaintBoundary` untuk optimasi rendering.
@@ -349,6 +341,7 @@ Setiap section yang melakukan capture (`DrawingCanvas`) atau yang merupakan artb
 color: AppColors.primary,
 style: AppTextStyles.displayLarge,
 padding: EdgeInsets.all(AppSpacing.md),
+// Komponen siap pakai ada di shared/widgets (AppCard, AppButton, dll.)
 
 // ❌ SALAH — jangan hardcode nilai
 color: Color(0xFF4285F4),

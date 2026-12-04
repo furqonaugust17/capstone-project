@@ -45,11 +45,10 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
                       () => context.canPop() ? context.pop() : context.go('/'),
                 ),
                 Expanded(
-                  child: Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.headingLarge,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(title, style: AppTextStyles.headingLarge),
                   ),
                 ),
                 ...?actions,

@@ -38,6 +38,7 @@ class ModeSceneSection extends StatelessWidget {
                 label: 'Ayo Tebalkan!',
                 description: 'Ikuti garis putus-putus',
                 tag: 'Lebih mudah',
+                imageUrl: animal?.traceImageUrl,
                 fallbackIcon: Icons.gesture_rounded,
                 previewColor: AppColors.surfaceVariant,
                 onTap: () => open('thicken'),

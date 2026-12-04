@@ -3,11 +3,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:app/core/theme/app_text_styles.dart';
+import 'package:app/core/theme/app_dimensions.dart';
+import 'package:app/core/theme/app_spacing.dart';
+import '../widgets/history_card.dart';
 import '../bloc/history/history_cubit.dart';
 
+import 'package:app/shared/widgets/app_message.dart';
 import 'package:app/shared/widgets/custom_app_bar.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -48,8 +50,7 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: const CustomAppBar(title: 'RIWAYAT MENGGAMBAR KAMU'),
+      appBar: const CustomAppBar(title: 'Galeri Gambarmu'),
       body: BlocBuilder<HistoryCubit, HistoryState>(
         builder: (context, state) {
           if (state.status == HistoryStatus.loading && state.items.isEmpty) {
@@ -57,29 +58,19 @@ class _HistoryPageState extends State<HistoryPage> {
           }
 
           if (state.status == HistoryStatus.error && state.items.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Gagal memuat riwayat: ${state.errorMessage}',
-                    style: AppTextStyles.bodyLarge,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () => context.read<HistoryCubit>().fetchHistory(
-                      refresh: true,
-                    ),
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
+            return AppMessage(
+              message: 'Gagal memuat riwayat: ${state.errorMessage}',
+              icon: Icons.cloud_off_rounded,
+              onRetry: () =>
+                  context.read<HistoryCubit>().fetchHistory(refresh: true),
             );
           }
 
           if (state.status == HistoryStatus.success && state.items.isEmpty) {
-            return const Center(child: Text('Belum ada riwayat bermain.'));
+            return const AppMessage(
+              message: 'Belum ada riwayat bermain.',
+              icon: Icons.photo_rounded,
+            );
           }
 
           return RefreshIndicator(
@@ -87,12 +78,17 @@ class _HistoryPageState extends State<HistoryPage> {
                 context.read<HistoryCubit>().fetchHistory(refresh: true),
             child: GridView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.screenPaddingX,
+                AppSpacing.md,
+                AppDimensions.screenPaddingX,
+                AppDimensions.screenPaddingBottom,
+              ),
               gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                maxCrossAxisExtent: 250,
-                mainAxisSpacing: 16,
-                crossAxisSpacing: 16,
-                childAspectRatio: 234 / 278,
+                maxCrossAxisExtent: 230,
+                mainAxisExtent: 240,
+                mainAxisSpacing: AppSpacing.lg,
+                crossAxisSpacing: AppSpacing.lg,
               ),
               itemCount: state.hasReachedMax
                   ? state.items.length
@@ -126,92 +122,15 @@ class _HistoryPageState extends State<HistoryPage> {
   }
 
   Widget _buildHistoryCard(BuildContext context, GameSessionEntity item) {
-    double stars = _calculateRating(
-      item.confidenceScore * 100,
-      item.drawingDuration,
-    );
-
-    String formattedDate = DateFormat(
-      'dd MMMM yyyy',
-    ).format(item.startedAt.toLocal());
-
-    return GestureDetector(
-      onTap: () {
-        context.push('/history/${item.id}');
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: const Color(0xFFF3F3FA),
-          borderRadius: BorderRadius.circular(25),
-        ),
-        padding: const EdgeInsets.all(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: item.imageUrl != null
-                          ? Image.network(item.imageUrl!, fit: BoxFit.cover)
-                          : const Icon(
-                              Icons.image_not_supported,
-                              color: Colors.grey,
-                              size: 50,
-                            ),
-                    ),
-                  ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: RatingBarIndicator(
-                      rating: stars.toDouble(),
-                      itemBuilder: (context, index) => const Icon(
-                        Icons.star_rounded,
-                        color: Color(0xFFFFC107),
-                      ),
-                      itemCount: 3,
-                      itemSize: 24.0,
-                      unratedColor: Colors.grey.shade400,
-                      direction: Axis.horizontal,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              item.animalName ?? 'Hewan',
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontWeight: FontWeight.w800,
-                fontSize: 20,
-                color: Colors.black,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              formattedDate,
-              style: const TextStyle(
-                fontFamily: 'Plus Jakarta Sans',
-                fontWeight: FontWeight.w400,
-                fontSize: 12,
-                color: Colors.black,
-              ),
-            ),
-          ],
-        ),
+    return HistoryCard(
+      imageUrl: item.imageUrl,
+      title: item.animalName ?? 'Hewan',
+      date: DateFormat('dd MMMM yyyy').format(item.startedAt.toLocal()),
+      rating: _calculateRating(
+        item.confidenceScore * 100,
+        item.drawingDuration,
       ),
+      onTap: () => context.push('/history/${item.id}'),
     );
   }
 }

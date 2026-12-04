@@ -36,6 +36,9 @@ class _DrawingPageState extends State<DrawingPage> {
   int? _pendingHeight;
   late Stopwatch _stopwatch;
 
+  /// Locks Selesai from the first tap until the result page opens or it fails.
+  bool _isFinishing = false;
+
   @override
   void initState() {
     super.initState();
@@ -145,11 +148,30 @@ class _DrawingPageState extends State<DrawingPage> {
     cubit.clear();
   }
 
+  void _setFinishing(bool value) {
+    if (mounted) setState(() => _isFinishing = value);
+  }
+
   Future<void> _finishDrawing(ClassificationBloc classificationBloc) async {
+    // Set before the first await: capturing takes long enough for more taps.
+    if (_isFinishing) return;
+    _setFinishing(true);
+    try {
+      if (!await _captureAndClassify(classificationBloc)) _setFinishing(false);
+    } catch (error) {
+      _setFinishing(false);
+      _showSnackBar('Gagal memproses gambar: $error');
+    }
+  }
+
+  /// Returns false when there was nothing to send.
+  Future<bool> _captureAndClassify(
+    ClassificationBloc classificationBloc,
+  ) async {
     final canvasImage = await _canvasKey.currentState?.captureImage();
     if (canvasImage == null) {
       _showSnackBar('Nothing to classify yet');
-      return;
+      return false;
     }
 
     final rawByteData = await canvasImage.toByteData(
@@ -164,7 +186,7 @@ class _DrawingPageState extends State<DrawingPage> {
 
     if (rawImageBytes == null || rawImageBytes.isEmpty) {
       _showSnackBar('Nothing to classify yet');
-      return;
+      return false;
     }
 
     _pendingPreviewBytes = previewBytes ?? rawImageBytes;
@@ -179,6 +201,7 @@ class _DrawingPageState extends State<DrawingPage> {
         height: canvasImage.height,
       ),
     );
+    return true;
   }
 
   @override
@@ -213,6 +236,7 @@ class _DrawingPageState extends State<DrawingPage> {
                   icon: Icons.check_rounded,
                   variant: AppButtonVariant.success,
                   height: 46,
+                  isLoading: _isFinishing,
                   onPressed: () => _finishDrawing(classificationBloc),
                 ),
               ],
@@ -322,6 +346,7 @@ class _DrawingPageState extends State<DrawingPage> {
                           _pendingHeight = null;
                         }
                       } else if (state is ClassificationError) {
+                        _setFinishing(false);
                         _showSnackBar(state.message);
                       }
                     },

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -26,7 +27,12 @@ class _FakeDrawingRepository implements DrawingRepository {
   Future<void> clearDrawing({String? id}) async {}
 }
 
-class _FakeClassificationRepository implements ClassificationRepository {
+/// Counts classifications; each one stays pending until [fail] is called.
+class FakeClassificationRepository implements ClassificationRepository {
+  final pending = <Completer<PredictionEntity>>[];
+
+  void fail() => pending.last.completeError(Exception('gagal'));
+
   @override
   Future<void> warmUpModel() async {}
   @override
@@ -36,10 +42,17 @@ class _FakeClassificationRepository implements ClassificationRepository {
     bool isRawRgba = false,
     int? width,
     int? height,
-  }) => throw UnimplementedError();
+  }) {
+    pending.add(Completer());
+    return pending.last.future;
+  }
 }
 
-Widget drawingHarness(DrawingController controller, {double textScale = 1}) {
+Widget drawingHarness(
+  DrawingController controller, {
+  double textScale = 1,
+  FakeClassificationRepository? classification,
+}) {
   final repository = _FakeDrawingRepository();
   return MaterialApp(
     theme: AppTheme.light(),
@@ -61,7 +74,9 @@ Widget drawingHarness(DrawingController controller, {double textScale = 1}) {
         ),
         BlocProvider(
           create: (_) => ClassificationBloc(
-            ClassifySketchUseCase(_FakeClassificationRepository()),
+            ClassifySketchUseCase(
+              classification ?? FakeClassificationRepository(),
+            ),
           ),
         ),
       ],

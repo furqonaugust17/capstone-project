@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/my_rank_entity.dart';
 import 'package:intl/intl.dart';
+
+import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_radius.dart';
+import 'package:app/core/theme/app_spacing.dart';
+import 'package:app/core/theme/app_text_styles.dart';
+import '../../domain/entities/my_rank_entity.dart';
 
 class MyRankCard extends StatelessWidget {
   final MyRankEntity myRank;
@@ -9,55 +14,37 @@ class MyRankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final numberFormat = NumberFormat('#,###');
+    final onPrimary = AppTextStyles.bodyLarge.copyWith(
+      color: AppColors.textOnPrimary,
+    );
 
     return Container(
-      width: double.infinity,
-      decoration: const BoxDecoration(
-        color: Color(0xFFD3E3FD),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 10,
-            offset: Offset(0, -2),
-          ),
-        ],
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(AppRadius.button),
+      ),
       child: Row(
+        spacing: AppSpacing.md,
         children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: const Color(0xFFD9D9D9),
-            child: const Icon(Icons.person, color: Colors.white, size: 30),
+          const Icon(
+            Icons.emoji_events_rounded,
+            color: AppColors.textOnPrimary,
           ),
-          const SizedBox(width: 16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Kamu Peringkat Ke-${myRank.rank}',
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontWeight: FontWeight.w700,
-                    fontSize: 16,
-                    color: Colors.black,
-                  ),
-                ),
-                Text(
-                  '${numberFormat.format(myRank.totalScore)} Poin',
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontWeight: FontWeight.w400,
-                    fontSize: 12,
-                    color: Colors.black,
-                  ),
-                ),
-              ],
+            child: Text(
+              'Kamu peringkat ke-${myRank.rank}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: onPrimary,
             ),
+          ),
+          Text(
+            '${NumberFormat('#,###').format(myRank.totalScore)} Poin',
+            style: onPrimary,
           ),
         ],
       ),

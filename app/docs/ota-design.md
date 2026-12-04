@@ -4,7 +4,7 @@ Status: **disetujui**. Progres:
 
 - [x] `applicationId` baru dan tanda tangan rilis
 - [x] CI: tes, build, tanda tangan, APK sebagai artifact
-- [ ] CI: unggah ke R2 dan `latest.json` (menunggu token R2 khusus CI)
+- [x] CI: unggah ke R2 dan `latest.json`
 - [ ] Subdomain aktif dan pindah domain
 - [ ] Landing page
 - [ ] Fitur update di aplikasi
@@ -91,7 +91,7 @@ Fitur baru `features/update/` (data, domain, presentation).
 
 Secrets: `ANIDRAW_KEYSTORE_BASE64`, `ANIDRAW_KEYSTORE_PASSWORD`,
 `ANIDRAW_KEY_ALIAS`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
-`R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `RELEASE_PUBLIC_URL`.
+`R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`. URL publik tertulis di workflow.
 Token R2 khusus CI, izin tulis hanya ke bucket tersebut.
 
 Build gagal di Gradle bila `key.properties` tidak ada saat release, agar APK
@@ -105,6 +105,11 @@ git tag v1.0.0 && git push origin v1.0.0
 
 Nomor versi diambil dari tag (`tool/release_version.sh`); `version` di
 `pubspec.yaml` tidak dipakai untuk rilis CI.
+
+Sebelum membuat tag, perbarui `release.json` (`notes`, dan `minVersionCode`
+bila update itu wajib). Tag `test-v1.2.3` mengunggah ke `releases/anidraw-test/`
+tanpa menyentuh rilis asli. Versi yang sudah terbit tidak bisa ditimpa, dan
+`latest.json` tidak bisa mundur ke versi lebih lama.
 
 ## 7. Website
 

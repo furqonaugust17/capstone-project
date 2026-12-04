@@ -39,6 +39,7 @@ class InventoryCubit extends Cubit<InventoryState> {
   }
 
   Future<void> equipItem(String itemId, String category) async {
+    if (state is InventoryLoading) return;
     final currentState = state;
     emit(InventoryLoading());
     try {
@@ -56,6 +57,7 @@ class InventoryCubit extends Cubit<InventoryState> {
   }
 
   Future<void> unequipItem(String category) async {
+    if (state is InventoryLoading) return;
     final currentState = state;
     emit(InventoryLoading());
     try {

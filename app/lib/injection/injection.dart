@@ -15,6 +15,7 @@ import 'package:app/features/statistics/injection.dart' as statistics_injection;
 import 'package:app/features/inventory/injection.dart' as inventory_injection;
 import 'package:app/features/shop/injection.dart' as shop_injection;
 import 'package:app/features/purchase/injection.dart' as purchase_injection;
+import 'package:app/features/update/injection.dart' as update_injection;
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -47,4 +48,5 @@ Future<void> configureDependencies() async {
   await inventory_injection.initInventoryFeature(di);
   await shop_injection.initShopFeature(di);
   await purchase_injection.initPurchaseFeature(di);
+  await update_injection.initUpdateFeature(di);
 }

@@ -20,6 +20,12 @@ class AppConstants {
   static const mlModelsActivePath = '/ml-models/active';
   static const gameSessionsPath = '/game-sessions';
 
+  /// latest.json written by CI; test releases override it at build time.
+  static const updateFeedUrl = String.fromEnvironment(
+    'UPDATE_FEED_URL',
+    defaultValue: 'https://files.furqonaugust.id/releases/anidraw/latest.json',
+  );
+
   // Timeouts
   static const connectTimeout = Duration(seconds: 15);
   static const receiveTimeout = Duration(seconds: 15);

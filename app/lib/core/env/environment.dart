@@ -16,7 +16,7 @@ class Environment {
   );
   static const production = Environment._(
     flavor: Flavor.production,
-    apiBaseUrl: 'https://backend-capstone.furqonaugust.site/api',
+    apiBaseUrl: 'https://api-anidraw.furqonaugust.id/api',
   );
 
   static Environment current = production;

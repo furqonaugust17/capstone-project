@@ -29,6 +29,8 @@ class SubmitGameCubit extends Cubit<SubmitGameState> {
     required DateTime startedAt,
     List<int>? imageBytes,
   }) async {
+    // One session per drawing; only a failed attempt may be sent again.
+    if (state is SubmitGameLoading || state is SubmitGameSuccess) return;
     emit(SubmitGameLoading());
     try {
       // 1. Get active model

@@ -1,59 +1,59 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_dimensions.dart';
+import 'package:app/core/theme/app_spacing.dart';
+import 'package:app/core/theme/app_text_styles.dart';
+
+import 'app_icon_button.dart';
+
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
 
-  const CustomAppBar({super.key, required this.title, this.actions});
+  /// Defaults to popping, or going home when there is nothing to pop.
+  final VoidCallback? onBack;
+
+  const CustomAppBar({
+    super.key,
+    required this.title,
+    this.actions,
+    this.onBack,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      color: const Color.fromRGBO(248, 250, 253, 0.9),
+    return ColoredBox(
+      color: AppColors.background,
       child: SafeArea(
-        right: false,
-        left: false,
         bottom: false,
         child: SizedBox(
-          height: 80,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              GestureDetector(
-                onTap: () => context.canPop() ? context.pop() : context.go("/"),
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFD3E3FD),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back,
-                    color: Color(0xFF041E49),
-                    size: 16,
+          height: AppDimensions.headerHeight,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppDimensions.screenPaddingX,
+            ),
+            child: Row(
+              spacing: AppSpacing.md,
+              children: [
+                AppIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  label: 'Kembali',
+                  onPressed:
+                      onBack ??
+                      () => context.canPop() ? context.pop() : context.go('/'),
+                ),
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(title, style: AppTextStyles.headingLarge),
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  title,
-                  textAlign: (actions != null && actions!.isNotEmpty)
-                      ? TextAlign.left
-                      : TextAlign.right,
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontWeight: FontWeight.w800,
-                    fontSize: 20,
-                    color: Color(0xFF4285F4),
-                  ),
-                ),
-              ),
-              if (actions != null) ...[const SizedBox(width: 16), ...actions!],
-            ],
+                ...?actions,
+              ],
+            ),
           ),
         ),
       ),
@@ -61,5 +61,5 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => const Size.fromHeight(AppDimensions.headerHeight);
 }

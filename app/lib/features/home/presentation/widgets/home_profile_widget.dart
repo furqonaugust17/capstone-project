@@ -1,92 +1,119 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_radius.dart';
+import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
 import 'package:app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:app/features/auth/presentation/bloc/auth_event.dart';
 import 'package:app/features/auth/presentation/bloc/auth_state.dart';
+import 'package:app/shared/widgets/app_card.dart';
+import 'package:app/shared/widgets/confirm_dialog.dart';
 import 'package:app/shared/widgets/equipped_avatar_widget.dart';
-import 'package:go_router/go_router.dart';
+import 'package:app/shared/widgets/points_pill.dart';
 
+/// Home header: profile (opens statistics), points and logout.
 class HomeProfileWidget extends StatelessWidget {
   const HomeProfileWidget({super.key});
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final auth = context.read<AuthBloc>();
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Mau keluar?',
+      message: 'Nanti kamu perlu masuk lagi untuk bermain.',
+      cancelLabel: 'Tetap Bermain',
+      confirmLabel: 'Ya, keluar',
+    );
+    if (confirmed) auth.add(const AuthLogoutRequested());
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AuthBloc, AuthState>(
       builder: (context, state) {
-        if (state is Authenticated) {
-          final user = state.user;
-          return GestureDetector(
-            onTap: () => context.push('/statistics'),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
+        if (state is! Authenticated) return const SizedBox(height: 60);
+        final user = state.user;
+        return Row(
+          spacing: AppSpacing.md,
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: AppCard(
+                  onTap: () => context.push('/statistics'),
+                  radius: AppRadius.xl,
+                  height: 60,
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.sm,
+                    right: AppSpacing.lg,
                   ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  EquippedAvatarWidget(
-                    size: 44,
-                    avatarUrl: user.equippedAvatarUrl ?? user.avatarUrl,
-                    frameUrl: user.equippedFrameUrl,
-                  ),
-                  const SizedBox(width: 12),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    spacing: 10,
                     children: [
-                      Text(
-                        user.displayName ?? user.username,
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textNavy,
-                        ),
+                      EquippedAvatarWidget(
+                        size: 42,
+                        avatarUrl: user.equippedAvatarUrl ?? user.avatarUrl,
+                        frameUrl: user.equippedFrameUrl,
                       ),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.star_rounded,
-                            color: Colors.orange,
-                            size: 16,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 180,
+                                ),
+                                child: Text(
+                                  user.displayName ?? user.username,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppTextStyles.titleLarge.copyWith(
+                                    fontSize: 18,
+                                  ),
+                                ),
+                              ),
+                              const Text(
+                                'Lihat statistik',
+                                style: AppTextStyles.caption,
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${user.totalPoint} Poin',
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              color: AppColors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ],
                   ),
-                  const SizedBox(width: 16),
-                  IconButton(
-                    onPressed: () {
-                      context.read<AuthBloc>().add(const AuthLogoutRequested());
-                    },
-                    icon: const Icon(Icons.logout, color: Colors.redAccent),
-                    tooltip: 'Keluar',
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
+                ),
+              ),
+            ),
+            PointsPill(label: '${user.totalPoint} Poin'),
+            AppCard(
+              onTap: () => _confirmLogout(context),
+              radius: AppRadius.button,
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSpacing.xs,
+                children: [
+                  const Icon(Icons.logout_rounded, color: AppColors.error),
+                  Text(
+                    'Keluar',
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.error,
+                    ),
                   ),
                 ],
               ),
             ),
-          );
-        }
-        return const SizedBox.shrink();
+          ],
+        );
       },
     );
   }

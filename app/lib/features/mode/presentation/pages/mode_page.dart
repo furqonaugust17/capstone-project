@@ -11,11 +11,10 @@ class ModePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: const CustomAppBar(title: 'MODE'),
-      body: Padding(
-        padding: const EdgeInsets.only(top: 24),
-        child: Center(child: ModeSceneSection(selectedAnimal: selectedAnimal)),
+      appBar: const CustomAppBar(title: 'Pilih Mode'),
+      body: SafeArea(
+        top: false,
+        child: ModeSceneSection(selectedAnimal: selectedAnimal),
       ),
     );
   }

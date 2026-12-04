@@ -26,15 +26,14 @@ class HomePage extends StatelessWidget {
                   child: Image.network(
                     themeUrl,
                     fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                    errorBuilder: (context, error, stackTrace) =>
+                        const SizedBox.shrink(),
                   ),
                 ),
-              Center(
-                child: FittedBox(
-                  fit: BoxFit.contain,
+              Positioned.fill(
+                child: SafeArea(
                   child: HomeSceneSection(
                     onStartPressed: () => context.push('/choose'),
-                    showDecorations: themeUrl == null, // Pass flag to hide original decorations
                   ),
                 ),
               ),
@@ -45,4 +44,3 @@ class HomePage extends StatelessWidget {
     );
   }
 }
-

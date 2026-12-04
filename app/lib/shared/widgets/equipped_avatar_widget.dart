@@ -39,11 +39,11 @@ class EquippedAvatarWidget extends StatelessWidget {
                       return const Icon(
                         Icons.person,
                         size: 32,
-                        color: Colors.grey,
+                        color: AppColors.starEmpty,
                       );
                     },
                   )
-                : const Icon(Icons.person, size: 32, color: Colors.grey),
+                : const Icon(Icons.person, size: 32, color: AppColors.starEmpty),
           ),
 
           // The frame overlaid on top

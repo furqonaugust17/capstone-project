@@ -7,6 +7,16 @@ class AppDimensions {
   // App bar
   static const appBarHeight = 64.0;
 
+  /// Header height. The drawing capture area depends on it: do not change.
+  static const headerHeight = 56.0;
+
+  // Chunky outline used by cards, inputs and chips
+  static const borderWidth = 3.0;
+
+  // Screen padding
+  static const screenPaddingX = 32.0;
+  static const screenPaddingBottom = 18.0;
+
   // Bottom navigation
   static const bottomNavHeight = 72.0;
 

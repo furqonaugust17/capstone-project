@@ -14,3 +14,18 @@ void useScreen(WidgetTester tester, Size size) {
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 }
+
+/// Fails on any layout overflow at every size, with normal and large text.
+void testFitsAllScreens(String name, Widget Function(double textScale) build) {
+  for (final size in screenSizes) {
+    for (final textScale in [1.0, 1.3]) {
+      testWidgets('$name fits $size at text scale $textScale', (tester) async {
+        useScreen(tester, size);
+        await tester.pumpWidget(build(textScale));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+}

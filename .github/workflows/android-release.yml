@@ -2,7 +2,7 @@ name: Android release
 
 on:
   push:
-    tags: ['v*']
+    tags: ['v*', 'test-v*']
 
 permissions:
   contents: read
@@ -26,8 +26,12 @@ jobs:
         id: version
         run: |
           result=$(sh tool/release_version.sh "$GITHUB_REF_NAME")
-          echo "name=${result% *}" >> "$GITHUB_OUTPUT"
-          echo "code=${result#* }" >> "$GITHUB_OUTPUT"
+          read -r name code folder <<< "$result"
+          {
+            echo "name=$name"
+            echo "code=$code"
+            echo "folder=$folder"
+          } >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
@@ -47,6 +51,7 @@ jobs:
 
       - run: |
           sh tool/release_version_test.sh
+          python3 -m unittest discover -s tool -p 'test_*.py'
           flutter test
 
       - name: Restore signing key
@@ -100,9 +105,35 @@ jobs:
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" android/key.properties
 
-      # Upload to R2 and latest.json come next, once the CI-only R2 token exists.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: anidraw-${{ steps.version.outputs.name }}
           path: app/dist/
           if-no-files-found: error
+
+      - name: Publish to R2
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          # R2 rejects the checksums newer AWS CLI versions add by default.
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          RELEASE_PUBLIC_URL: https://files.furqonaugust.id
+          VERSION: ${{ steps.version.outputs.name }}
+          CODE: ${{ steps.version.outputs.code }}
+          FOLDER: ${{ steps.version.outputs.folder }}
+        run: python3 tool/publish_release.py "dist/anidraw-$VERSION.apk" "$VERSION" "$CODE" "$FOLDER"
+
+      - name: Check the public download
+        env:
+          FOLDER: ${{ steps.version.outputs.folder }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          base=https://files.furqonaugust.id/$FOLDER
+          curl -fsS --retry 5 --retry-all-errors "$base/latest.json" -o latest.json
+          test "$(jq -r .versionName latest.json)" = "$VERSION"
+          curl -fsS --retry 5 --retry-all-errors "$(jq -r .apkUrl latest.json)" -o downloaded.apk
+          echo "$(jq -r .sha256 latest.json)  downloaded.apk" | sha256sum -c

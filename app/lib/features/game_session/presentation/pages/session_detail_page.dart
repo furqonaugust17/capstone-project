@@ -78,7 +78,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                               const Icon(
                                 Icons.broken_image,
                                 size: 50,
-                                color: Colors.grey,
+                                color: AppColors.starEmpty,
                               ),
                         ),
                       ),

@@ -134,7 +134,7 @@ features/<name>/
 ### 4.2 Feature: `choose`
 - **Presentasi saja** — tidak ada domain/data layer
 - `ChooseAnimalPage` → `ChooseSceneSection`
-- Artboard fixed size 917×412 dengan `FittedBox` untuk responsif
+- Layout fleksibel; daftar hewan bisa digeser ke samping
 - 5 pilihan hewan: Kucing, Sapi, Bebek, Ikan, Lumba-Lumba
 - Navigasi ke `/mode` dengan parameter `animal`
 
@@ -169,7 +169,7 @@ features/<name>/
 - **Presentasi saja**
 - `ResultPage` → `ResultSceneSection`
 - Menerima `imageBytes`, `similarityPercent`, `selectedAnimal` via GoRouter `extra`
-- Artboard fixed size 917×412
+- Layout fleksibel (lihat coding-rules §9.2)
 
 ---
 
@@ -363,9 +363,10 @@ Stroke data disimpan sebagai JSON string dengan key `drawing_session` (atau cust
 |---|---|
 | `app_colors.dart` | Semantic color tokens (primary, secondary, accent, background, dll.) |
 | `app_text_styles.dart` | TextStyle: displayLarge → caption + button |
-| `app_typography.dart` | Font family (primaryFont), font weight constants |
+| `app_typography.dart` | Font family (Baloo 2, Nunito di `assets/fonts/`), font weight constants |
 | `app_spacing.dart` | Spacing scale: xs, sm, md, lg, xl, xxl |
-| `app_radius.dart` | Border radius: sm, md, lg |
+| `app_radius.dart` | Skala border radius |
+| `app_shadows.dart` | Bayangan padat tanpa blur |
 | `app_dimensions.dart` | appBarHeight, buttonHeight, cardRadius, iconMedium, avatarMedium |
 
 ---

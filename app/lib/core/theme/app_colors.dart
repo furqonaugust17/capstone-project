@@ -57,11 +57,4 @@ class AppColors {
   static const podiumFirst = Color(0xFFFFD24A);
   static const podiumSecond = Color(0xFFCBD5E8);
   static const podiumThird = Color(0xFFF7B67A);
-
-  // Legacy result tokens, removed once every screen is migrated
-  static const headerTint = background;
-  static const scorePill = pointsSurface;
-  static const statCard = surface;
-  static const textNavy = textPrimary;
-  static const textNavyMuted = textPrimary;
 }

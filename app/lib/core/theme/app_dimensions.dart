@@ -33,9 +33,4 @@ class AppDimensions {
   // Cards
   static const cardElevation = 2.0;
   static const cardRadius = 12.0;
-
-  // Result screen
-  static const resultPillWidth = 180.0;
-  static const resultPillHeight = 44.0;
-  static const resultStatIcon = 36.0;
 }

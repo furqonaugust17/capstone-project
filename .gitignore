@@ -16,3 +16,7 @@ yarn-error.log
 # Logs
 logs
 *.log
+
+# Database dumps hold user data and must never be committed
+db_*.sql
+*.dump

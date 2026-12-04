@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
       args:
         # Ganti dengan URL API backend production Anda
-        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://backend-capstone.furqonaugust.site/api}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-https://api-anidraw.furqonaugust.id/api}
         NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-Educational Animal Drawing Game Admin}
     container_name: anidraw-admin-panel
     ports:

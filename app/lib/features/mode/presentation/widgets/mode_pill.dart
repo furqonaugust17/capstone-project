@@ -10,8 +10,7 @@ class ModePill extends StatelessWidget {
   final String label;
   final String description;
   final String tag;
-  final String? imageUrl;
-  final IconData fallbackIcon;
+  final IconData icon;
   final Color previewColor;
   final VoidCallback onTap;
 
@@ -20,16 +19,13 @@ class ModePill extends StatelessWidget {
     required this.label,
     required this.description,
     required this.tag,
-    required this.fallbackIcon,
+    required this.icon,
     required this.previewColor,
     required this.onTap,
-    this.imageUrl,
   });
 
   @override
   Widget build(BuildContext context) {
-    final fallback = Icon(fallbackIcon, size: 72, color: AppColors.primary);
-
     return AppCard(
       onTap: onTap,
       width: 340,
@@ -42,18 +38,11 @@ class ModePill extends StatelessWidget {
             width: double.infinity,
             height: 150,
             alignment: Alignment.center,
-            padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
               color: previewColor,
               borderRadius: BorderRadius.circular(AppRadius.button),
             ),
-            child: imageUrl == null || imageUrl!.isEmpty
-                ? fallback
-                : Image.network(
-                    imageUrl!,
-                    fit: BoxFit.contain,
-                    errorBuilder: (context, error, stackTrace) => fallback,
-                  ),
+            child: Icon(icon, size: 72, color: AppColors.primary),
           ),
           Text(label, style: AppTextStyles.headingLarge),
           Text(description, style: AppTextStyles.bodyMedium),

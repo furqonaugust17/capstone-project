@@ -1,9 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
 import 'package:app/core/theme/app_radius.dart';
-import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_spacing.dart';
+import 'package:app/shared/widgets/app_card.dart';
 
 class ResultImageCard extends StatelessWidget {
   final String? imageAsset;
@@ -17,68 +18,18 @@ class ResultImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AspectRatio(
-      aspectRatio: 4 / 3,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.xxl),
-          color: AppColors.primary.withValues(alpha: 0.1),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withValues(alpha: 0.1),
-              blurRadius: 25,
-              offset: const Offset(0, 20),
-            ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              left: AppSpacing.lg,
-              right: AppSpacing.lg,
-              top: AppSpacing.lg,
-              bottom: AppSpacing.lg,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                    border: Border.all(
-                      color: AppColors.surface.withValues(alpha: 0.5),
-                      width: AppSpacing.xs,
-                    ),
-                  ),
-                  child: imageBytes != null
-                      ? Image.memory(imageBytes!, fit: BoxFit.cover)
-                      : (imageAsset != null
-                            ? Image.asset(imageAsset!, fit: BoxFit.contain)
-                            : const SizedBox.shrink()),
-                ),
-              ),
-            ),
-            Positioned(
-              left: AppSpacing.lg,
-              right: AppSpacing.lg,
-              top: AppSpacing.lg,
-              bottom: AppSpacing.lg,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.lg),
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        AppColors.primary.withValues(alpha: 0.1),
-                        AppColors.primary.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        child: SizedBox.expand(
+          child: imageBytes != null
+              ? Image.memory(
+                  imageBytes!,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'Gambar buatanmu',
+                )
+              : Image.asset(imageAsset!, fit: BoxFit.contain),
         ),
       ),
     );

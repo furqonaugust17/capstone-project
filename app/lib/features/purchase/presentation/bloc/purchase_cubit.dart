@@ -9,6 +9,7 @@ class PurchaseCubit extends Cubit<PurchaseState> {
   PurchaseCubit(this._buyItemUseCase) : super(PurchaseInitial());
 
   Future<void> buyItem(String itemId) async {
+    if (state is PurchaseLoading || state is PurchaseSuccess) return;
     emit(PurchaseLoading());
     try {
       final purchase = await _buyItemUseCase(itemId);

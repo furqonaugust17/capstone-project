@@ -1,197 +1,79 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
+import 'package:app/core/theme/app_assets.dart';
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_radius.dart';
+import 'package:app/core/theme/app_shadows.dart';
+import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
-import 'package:app/features/home/presentation/widgets/home_start_button.dart';
+import 'package:app/shared/widgets/app_button.dart';
 
+/// Mascot, title and start button. Scales down as one block on small screens.
 class HomeHeroSection extends StatelessWidget {
   final VoidCallback onStartPressed;
+
   const HomeHeroSection({super.key, required this.onStartPressed});
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      left: 224,
-      top: 54,
-      width: 468,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            'ANIDRAW',
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: AppTextStyles.displayMedium.copyWith(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w800,
-              height: 1.15,
-              letterSpacing: 0.32,
-              fontFamily: 'PoetsenOne',
-            ),
-          ),
-          Text(
-            'Ayo belajar menggambar hewan lucu dengan\ncara yang menyenangkan!',
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            style: AppTextStyles.bodyMedium.copyWith(
-              fontWeight: FontWeight.w500,
-              height: 1.2,
-            ),
-          ),
-          HomeStartButton(onPressed: () => onStartPressed()),
-          SizedBox(height: 24),
-          Row(
-            spacing: 11,
-            mainAxisAlignment: MainAxisAlignment.center,
+    return Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+          child: Row(
+            spacing: 44,
             children: [
-              GestureDetector(
-                onTap: () => context.push('/history'),
-                child: Container(
-                  height: 79,
-                  width: 106,
-                  decoration: BoxDecoration(
-                    color: Color(0xFFF3F3FA),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 37,
-                        height: 37,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.collections,
-                          color: Colors.blue,
-                          size: 24,
-                        ),
-                      ),
-                      Text(
-                        'Galeri',
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.hero),
+                  boxShadow: AppShadows.hero,
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.hero),
+                  child: Image.asset(
+                    AppAssets.mascot,
+                    width: 180,
+                    height: 180,
+                    semanticLabel: 'Maskot gajah AniDraw',
                   ),
                 ),
               ),
-              GestureDetector(
-                onTap: () => context.push('/leaderboard'),
-                child: Container(
-                  height: 79,
-                  width: 106,
-                  decoration: BoxDecoration(
-                    color: Color(0xFFF3F3FA),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 37,
-                        height: 37,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.leaderboard,
-                          color: Color(0xFFFFD900),
-                          size: 24,
-                        ),
+              SizedBox(
+                width: 360,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
+                  children: [
+                    Text(
+                      'AniDraw',
+                      style: AppTextStyles.displayLarge.copyWith(
+                        color: AppColors.primary,
                       ),
-                      Text(
-                        'Peringkat',
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
+                    ),
+                    Text(
+                      'Ayo belajar menggambar hewan lucu dengan cara yang '
+                      'menyenangkan!',
+                      style: AppTextStyles.bodyLarge.copyWith(
+                        fontSize: 17,
+                        color: AppColors.textSecondary,
                       ),
-                    ],
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: () => context.push('/inventory'),
-                child: Container(
-                  height: 79,
-                  width: 106,
-                  decoration: BoxDecoration(
-                    color: Color(0xFFF3F3FA),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 37,
-                        height: 37,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.inventory,
-                          color: Colors.blueAccent,
-                          size: 24,
-                        ),
-                      ),
-                      Text(
-                        'Inventaris',
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: () => context.push('/shop'),
-                child: Container(
-                  height: 79,
-                  width: 106,
-                  decoration: BoxDecoration(
-                    color: Color(0xFFF3F3FA),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 37,
-                        height: 37,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.store,
-                          color: Color(0xFFF29D38),
-                          size: 24,
-                        ),
-                      ),
-                      Text(
-                        'Toko',
-                        style: AppTextStyles.bodyLarge.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.black,
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                    AppButton(
+                      label: 'Mulai Menggambar',
+                      icon: Icons.play_arrow_rounded,
+                      height: 68,
+                      fontSize: 24,
+                      expand: true,
+                      onPressed: onStartPressed,
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,4 +1,4 @@
-package com.example.app
+package id.furqonaugust.anidraw
 
 import io.flutter.embedding.android.FlutterActivity
 

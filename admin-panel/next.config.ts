@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       {
         protocol: 'https',
+        hostname: 'files.furqonaugust.id',
+        port: '',
+        pathname: '/**',
+      },
+      {
+        // Old domain: stored URLs may still point here.
+        protocol: 'https',
         hostname: 'capstone-image.furqonaugust.site',
         port: '',
         pathname: '/**',

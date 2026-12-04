@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/core/theme/app_colors.dart';
+import 'package:app/core/theme/app_radius.dart';
+import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
+import 'package:app/shared/widgets/app_button.dart';
+import 'package:app/shared/widgets/app_icon_button.dart';
 
 class DrawingExampleDialog extends StatelessWidget {
   final String? imagePath;
@@ -15,306 +19,70 @@ class DrawingExampleDialog extends StatelessWidget {
     this.drawingTips,
   });
 
-  Widget _buildStep(int number, String text) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: 24,
-          height: 24,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: Color(0xFF005FAF),
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            number.toString(),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 12,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: const Color(0xFF1A1C1E),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
+  static const _defaultTips = [
+    'Perhatikan bentuk dasar hewan dari gambar di samping.',
+    'Gunakan alat pensil untuk menggambar kerangka secara perlahan.',
+    'Jika ada kesalahan, tekan Hapus lalu coba lagi.',
+  ];
 
   @override
   Widget build(BuildContext context) {
     // Gunakan tips dinamis, atau fallback ke tips default jika kosong
-    final tipsToDisplay = (drawingTips != null && drawingTips!.isNotEmpty)
+    final tips = (drawingTips != null && drawingTips!.isNotEmpty)
         ? drawingTips!
-        : [
-            'Perhatikan bentuk dasar hewan dari gambar di samping.',
-            'Gunakan alat pensil untuk menggambar kerangka secara perlahan.',
-            'Jika ada kesalahan, gunakan alat penghapus di panel bawah.'
-          ];
+        : _defaultTips;
 
     return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 855, maxHeight: 362),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF0F4F8),
-          borderRadius: BorderRadius.circular(30),
-        ),
-        child: Column(
-          children: [
-            // Header
-            Container(
-              height: 56,
-              decoration: const BoxDecoration(
-                color: Color(0xFFF7F7FA),
-                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Row(
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxl,
+        vertical: AppSpacing.md,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.dialog),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 868, maxHeight: 390),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            spacing: AppSpacing.md,
+            children: [
+              Row(
                 children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF005FAF),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.remove_red_eye,
-                      color: Colors.white,
-                      size: 18,
+                  const Expanded(
+                    child: Text(
+                      'Lihat Contoh',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.headingLarge,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Lihat Contoh',
-                    style: AppTextStyles.headingLarge.copyWith(
-                      color: AppColors.textNavy,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 18,
-                    ),
-                  ),
-                  const Spacer(),
-                  InkWell(
-                    onTap: () => Navigator.of(context).pop(),
-                    borderRadius: BorderRadius.circular(20),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.grey.shade300),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.05),
-                            blurRadius: 2,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Text(
-                            'Tutup',
-                            style: AppTextStyles.bodyMedium.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF43474E),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Color(0xFF43474E),
-                          ),
-                        ],
-                      ),
-                    ),
+                  AppIconButton(
+                    icon: Icons.close_rounded,
+                    label: 'Tutup',
+                    size: 46,
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
-            ),
-            // Content
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+              Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.md,
                   children: [
-                    // Left Image
-                    Expanded(
-                      flex: 3,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child:
-                              imagePath != null && imagePath!.startsWith('http')
-                              ? Image.network(imagePath!, fit: BoxFit.contain)
-                              : imagePath != null
-                              ? Image.asset(imagePath!, fit: BoxFit.contain)
-                              : const Icon(
-                                  Icons.image,
-                                  size: 100,
-                                  color: Colors.grey,
-                                ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    // Middle "Cara Menggambar"
+                    Expanded(flex: 5, child: _buildImage()),
+                    Expanded(flex: 7, child: _buildTips(tips)),
                     Expanded(
                       flex: 4,
-                      child: Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: const Color(0x66D1E9FF),
-                          border: Border.all(color: const Color(0x99D1E9FF)),
-                          borderRadius: BorderRadius.circular(32),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                const Icon(
-                                  Icons.draw,
-                                  color: Color(0xFF00639B),
-                                  size: 20,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Cara Menggambar',
-                                  style: AppTextStyles.headingMedium.copyWith(
-                                    color: const Color(0xFF00639B),
-                                    fontWeight: FontWeight.w900,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 16),
-                            Expanded(
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  children: tipsToDisplay.asMap().entries.map((entry) {
-                                    final index = entry.key;
-                                    final text = entry.value;
-                                    return Padding(
-                                      padding: const EdgeInsets.only(bottom: 12.0),
-                                      child: _buildStep(index + 1, text),
-                                    );
-                                  }).toList(),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 20),
-                    // Right "Tahukah Kamu?" & Button
-                    Expanded(
-                      flex: 3,
                       child: Column(
+                        spacing: AppSpacing.md,
                         children: [
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.all(20),
-                              decoration: BoxDecoration(
-                                color: const Color(0x4DD3E5F5),
-                                borderRadius: BorderRadius.circular(32),
-                                border: Border.all(
-                                  color: const Color(0x99D3E5F5),
-                                  width: 2,
-                                ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.lightbulb,
-                                        color: Color(0xFF00639B),
-                                        size: 18,
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          'TAHUKAH KAMU?',
-                                          style: AppTextStyles.bodyMedium
-                                              .copyWith(
-                                                color: const Color(0xFF00639B),
-                                                fontWeight: FontWeight.w900,
-                                                fontSize: 12,
-                                              ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      child: Text(
-                                        funFact ??
-                                            'Hewan ini sangat unik dan memiliki ciri khas yang menarik!',
-                                        style: AppTextStyles.bodyMedium
-                                            .copyWith(
-                                              color: const Color(0xFF43474E),
-                                              fontStyle: FontStyle.italic,
-                                              height: 1.4,
-                                            ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: ElevatedButton(
-                              onPressed: () => Navigator.of(context).pop(),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF00639B),
-                                foregroundColor: Colors.white,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                              ),
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    'LANJUT GAMBAR!',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6),
-                                  Icon(Icons.arrow_forward_rounded, size: 18),
-                                ],
-                              ),
-                            ),
+                          Expanded(child: _buildFunFact()),
+                          AppButton(
+                            label: 'Lanjut Gambar!',
+                            trailingIcon: Icons.arrow_forward_rounded,
+                            expand: true,
+                            onPressed: () => Navigator.of(context).pop(),
                           ),
                         ],
                       ),
@@ -322,10 +90,121 @@ class DrawingExampleDialog extends StatelessWidget {
                   ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _panel(Color color, Widget child) => Container(
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(AppRadius.xl),
+    ),
+    clipBehavior: Clip.antiAlias,
+    child: child,
+  );
+
+  Widget _buildImage() {
+    const fallback = Icon(
+      Icons.image_rounded,
+      size: 80,
+      color: AppColors.starEmpty,
+    );
+    final path = imagePath;
+    Widget error(BuildContext _, Object _, StackTrace? _) => fallback;
+
+    return _panel(
+      AppColors.surfaceVariant,
+      path == null
+          ? fallback
+          : path.startsWith('http')
+          ? Image.network(path, fit: BoxFit.contain, errorBuilder: error)
+          : Image.asset(path, fit: BoxFit.contain, errorBuilder: error),
+    );
+  }
+
+  Widget _buildTips(List<String> tips) => _panel(
+    AppColors.background,
+    SingleChildScrollView(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.md,
+        children: [
+          Text(
+            'Cara Menggambar',
+            style: AppTextStyles.headingMedium.copyWith(
+              color: AppColors.primaryDark,
+            ),
+          ),
+          for (final (index, tip) in tips.indexed) _buildStep(index + 1, tip),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildStep(int number, String text) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 10,
+    children: [
+      CircleAvatar(
+        radius: 13,
+        backgroundColor: AppColors.primary,
+        child: Text(
+          '$number',
+          style: AppTextStyles.caption.copyWith(color: AppColors.textOnPrimary),
+        ),
+      ),
+      Expanded(
+        child: Text(
+          text,
+          style: AppTextStyles.bodyMedium.copyWith(
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
+    ],
+  );
+
+  Widget _buildFunFact() => _panel(
+    AppColors.pointsSurface,
+    SizedBox.expand(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.sm,
+          children: [
+            Row(
+              spacing: AppSpacing.sm,
+              children: [
+                const Icon(
+                  Icons.lightbulb_rounded,
+                  size: 20,
+                  color: AppColors.pointsText,
+                ),
+                Expanded(
+                  child: Text(
+                    'Tahukah kamu?',
+                    style: AppTextStyles.caption.copyWith(
+                      color: AppColors.pointsText,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            Text(
+              funFact ??
+                  'Hewan ini sangat unik dan memiliki ciri khas yang menarik!',
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

@@ -80,6 +80,7 @@ jobs:
           --target-platform android-arm,android-arm64
           --build-name "${{ steps.version.outputs.name }}"
           --build-number "${{ steps.version.outputs.code }}"
+          --dart-define "UPDATE_FEED_URL=https://files.furqonaugust.id/${{ steps.version.outputs.folder }}/latest.json"
 
       - name: Verify signature and name the APK
         env:

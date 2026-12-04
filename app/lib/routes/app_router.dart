@@ -29,6 +29,9 @@ import 'package:app/features/shop/presentation/pages/shop_item_detail_page.dart'
 import 'package:app/features/shop/domain/entities/shop_item_entity.dart';
 import 'package:app/features/inventory/presentation/pages/inventory_page.dart';
 
+import 'package:app/features/update/presentation/cubit/update_cubit.dart';
+import 'package:app/features/update/presentation/widgets/update_gate.dart';
+
 import 'package:app/routes/go_router_refresh_stream.dart';
 
 class AppRouter {
@@ -66,7 +69,8 @@ class AppRouter {
       GoRoute(
         path: '/login',
         name: 'login',
-        builder: (context, state) => const LoginPage(),
+        builder: (context, state) =>
+            UpdateGate(cubit: di<UpdateCubit>(), child: const LoginPage()),
       ),
       GoRoute(
         path: '/register',
@@ -76,7 +80,8 @@ class AppRouter {
       GoRoute(
         path: '/',
         name: 'home',
-        builder: (context, state) => const HomePage(),
+        builder: (context, state) =>
+            UpdateGate(cubit: di<UpdateCubit>(), child: const HomePage()),
       ),
       GoRoute(
         path: '/result',

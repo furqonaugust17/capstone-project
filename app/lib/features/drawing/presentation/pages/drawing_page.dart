@@ -75,16 +75,16 @@ class _DrawingPageState extends State<DrawingPage> {
   }
 
   String? _exampleAssetPath(String? animal) {
-    switch (animal) {
-      case 'Kucing':
+    switch (animal?.toLowerCase()) {
+      case 'kucing':
         return 'assets/images/example/cat.png';
-      case 'Sapi':
+      case 'sapi':
         return 'assets/images/example/cow.png';
-      case 'Bebek':
+      case 'bebek':
         return 'assets/images/example/duck.png';
-      case 'Ikan':
+      case 'ikan':
         return 'assets/images/example/fish.png';
-      case 'Lumba-lumba':
+      case 'lumba-lumba':
         return 'assets/images/example/dolphin.png';
       default:
         return null;
@@ -92,16 +92,17 @@ class _DrawingPageState extends State<DrawingPage> {
   }
 
   int? _selectedAnimalIndex(String? animal) {
-    switch (animal) {
-      case 'Bebek':
+    // Names come from the server, whose capitalisation varies.
+    switch (animal?.toLowerCase()) {
+      case 'bebek':
         return 0;
-      case 'Ikan':
+      case 'ikan':
         return 1;
-      case 'Kucing':
+      case 'kucing':
         return 2;
-      case 'Lumba-Lumba':
+      case 'lumba-lumba':
         return 3;
-      case 'Sapi':
+      case 'sapi':
         return 4;
       default:
         return null;

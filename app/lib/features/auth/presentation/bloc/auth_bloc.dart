@@ -43,6 +43,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onAuthLoginRequested(
       AuthLoginRequested event, Emitter<AuthState> emit) async {
+    if (state is AuthLoading) return; // already submitting
     emit(const AuthLoading());
     try {
       final user = await _loginUseCase(
@@ -57,6 +58,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onAuthRegisterRequested(
       AuthRegisterRequested event, Emitter<AuthState> emit) async {
+    if (state is AuthLoading) return; // already submitting
     emit(const AuthLoading());
     try {
       await _registerUseCase(

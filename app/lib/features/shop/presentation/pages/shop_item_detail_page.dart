@@ -155,6 +155,8 @@ class _ShopItemDetailView extends StatelessWidget {
             return BlocBuilder<PurchaseCubit, PurchaseState>(
               builder: (context, purchaseState) {
                 final isProcessing = purchaseState is PurchaseLoading;
+                // Owned as soon as the purchase succeeds, before any refetch.
+                if (purchaseState is PurchaseSuccess) isOwned = true;
                 return AppButton(
                   label: isOwned ? 'Telah Dimiliki' : 'Beli Sekarang',
                   isLoading: isProcessing,

@@ -9,10 +9,14 @@ part 'history_state.dart';
 class HistoryCubit extends Cubit<HistoryState> {
   final GetGameHistoryUseCase _getHistoryUseCase;
 
+  bool _isFetching = false;
+
   HistoryCubit(this._getHistoryUseCase) : super(const HistoryState());
 
   Future<void> fetchHistory({bool refresh = false}) async {
-    if (state.hasReachedMax && !refresh) return;
+    // Scrolling calls this many times; a second request would repeat a page.
+    if (_isFetching || (state.hasReachedMax && !refresh)) return;
+    _isFetching = true;
 
     if (refresh) {
       emit(
@@ -49,6 +53,8 @@ class HistoryCubit extends Cubit<HistoryState> {
       emit(
         state.copyWith(status: HistoryStatus.error, errorMessage: e.toString()),
       );
+    } finally {
+      _isFetching = false;
     }
   }
 }

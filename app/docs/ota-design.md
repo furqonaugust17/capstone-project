@@ -5,9 +5,10 @@ Status: **disetujui**. Progres:
 - [x] `applicationId` baru dan tanda tangan rilis
 - [x] CI: tes, build, tanda tangan, APK sebagai artifact
 - [x] CI: unggah ke R2 dan `latest.json`
-- [ ] Subdomain aktif dan pindah domain
+- [x] Subdomain aktif; aplikasi, admin, dan backend memakai domain baru
+- [ ] URL file di database dan `R2_PUBLIC_URL` pindah ke domain baru
 - [ ] Landing page
-- [ ] Fitur update di aplikasi
+- [x] Fitur update di aplikasi (rilis nyata pertama masih perlu diuji)
 
 ## 1. Tujuan
 

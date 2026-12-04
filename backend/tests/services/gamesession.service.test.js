@@ -1,8 +1,9 @@
 const gameSessionService = require('../../src/modules/game-sessions/gamesession.service');
-const { uploadToR2 } = require('../../src/utils/cloudflare');
+const { uploadToR2, deleteFromR2 } = require('../../src/utils/cloudflare');
 
 jest.mock('../../src/utils/cloudflare', () => ({
   uploadToR2: jest.fn(),
+  deleteFromR2: jest.fn(),
 }));
 
 describe('Game Session Service', () => {
@@ -96,6 +97,36 @@ describe('Game Session Service', () => {
           averageFocus: expect.any(Number),
         }
       });
+    });
+  });
+
+  describe('createSession duplicates', () => {
+    it('returns the stored session without counting a repeated submit again', async () => {
+      const stored = { id: 'gs1' };
+      uploadToR2.mockResolvedValue('https://example.com/again.png');
+      prismaMock.gameSession.findFirst.mockResolvedValue(stored);
+
+      const result = await gameSessionService.createSession(
+        'u1',
+        { animalId: 'a1', gameScore: 90, startedAt: '2023-10-10T10:00:00.500Z' },
+        { originalname: 'again.png', buffer: Buffer.from('x'), mimetype: 'image/png' },
+      );
+
+      expect(result).toBe(stored);
+      expect(prismaMock.$queryRaw).toHaveBeenCalled();
+      expect(prismaMock.gameSession.findFirst).toHaveBeenCalledWith({
+        where: {
+          userId: 'u1',
+          animalId: 'a1',
+          startedAt: {
+            gte: new Date('2023-10-10T09:59:58.500Z'),
+            lte: new Date('2023-10-10T10:00:02.500Z'),
+          },
+        },
+      });
+      expect(prismaMock.gameSession.create).not.toHaveBeenCalled();
+      expect(prismaMock.user.update).not.toHaveBeenCalled();
+      expect(deleteFromR2).toHaveBeenCalledWith(expect.stringMatching(/^sessions\/u1\/.+\.png$/));
     });
   });
 

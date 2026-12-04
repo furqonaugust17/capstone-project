@@ -19,7 +19,6 @@ services:
       - "${POSTGRES_PORT:-5433}:5432"
     volumes:
       - capstone-postgres-data:/var/lib/postgresql/data
-      - ./db_capstone.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-capstone_project}"]
       interval: 10s

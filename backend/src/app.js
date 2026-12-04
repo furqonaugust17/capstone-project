@@ -18,7 +18,8 @@ app.use(helmet());
 
 // CORS whitelist setup
 const allowedOrigins = env.NODE_ENV === 'production'
-  ? ['https://admin-capstone.furqonaugust.site']
+  // The old domain stays until nothing uses it anymore.
+  ? ['https://admin-anidraw.furqonaugust.id', 'https://admin-capstone.furqonaugust.site']
   : ['http://localhost:5173', 'http://localhost:3000', 'http://localhost:3317']; // adjust local origins
 
 app.use(cors({

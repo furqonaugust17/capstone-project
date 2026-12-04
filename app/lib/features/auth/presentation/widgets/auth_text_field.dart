@@ -5,7 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class AuthTextField extends StatelessWidget {
-  final String? label;
+  final String label;
   final String hintText;
   final IconData prefixIcon;
   final bool obscureText;
@@ -16,7 +16,7 @@ class AuthTextField extends StatelessWidget {
 
   const AuthTextField({
     super.key,
-    this.label,
+    required this.label,
     required this.hintText,
     required this.prefixIcon,
     this.obscureText = false,
@@ -42,14 +42,13 @@ class AuthTextField extends StatelessWidget {
       ),
     );
 
-    if (label == null) return field;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       spacing: AppSpacing.xs,
       children: [
         Text(
-          label!,
+          label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: AppTextStyles.caption.copyWith(color: AppColors.textPrimary),

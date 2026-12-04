@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/theme/app_assets.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_dimensions.dart';
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_shadows.dart';
+import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../injection/injection.dart';
+import '../../../../shared/widgets/app_button.dart';
 import '../bloc/splash_cubit.dart';
 import '../bloc/splash_state.dart';
 
@@ -15,7 +21,6 @@ class SplashPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => di<SplashCubit>()..initializeApp(),
       child: Scaffold(
-        backgroundColor: AppColors.background,
         body: BlocConsumer<SplashCubit, SplashState>(
           listener: (context, state) {
             if (state is SplashUnauthenticated) {
@@ -25,39 +30,45 @@ class SplashPage extends StatelessWidget {
             }
           },
           builder: (context, state) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Logo Image
-                  Image.asset(
-                    'assets/images/icon.png',
-                    width: 150,
-                    height: 150,
+            return SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    spacing: AppSpacing.md,
+                    children: [
+                      _buildLogo(),
+                      Text(
+                        'AniDraw',
+                        style: AppTextStyles.displayLarge.copyWith(
+                          fontSize: 46,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      if (state is SplashLoading) ...[
+                        _buildProgress(),
+                        Text(
+                          state.statusMessage,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyMedium,
+                        ),
+                      ] else if (state is SplashError) ...[
+                        Text(
+                          state.message,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.bodyLarge.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                        AppButton(
+                          label: 'Coba Lagi',
+                          onPressed: () =>
+                              context.read<SplashCubit>().initializeApp(),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                  if (state is SplashLoading) ...[
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 16),
-                    Text(
-                      state.statusMessage,
-                      style: AppTextStyles.bodyLarge,
-                    ),
-                  ] else if (state is SplashError) ...[
-                    Text(
-                      state.message,
-                      style: AppTextStyles.bodyLarge.copyWith(color: AppColors.error),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 16),
-                    ElevatedButton(
-                      onPressed: () {
-                        context.read<SplashCubit>().initializeApp();
-                      },
-                      child: const Text('Coba Lagi'),
-                    ),
-                  ],
-                ],
+                ),
               ),
             );
           },
@@ -65,4 +76,41 @@ class SplashPage extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildLogo() {
+    final radius = BorderRadius.circular(AppRadius.hero);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: AppShadows.hero,
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.asset(
+          AppAssets.mascot,
+          width: 140,
+          height: 140,
+          semanticLabel: 'Logo AniDraw',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildProgress() => Container(
+    width: 260,
+    height: 18,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: AppColors.surface,
+      borderRadius: BorderRadius.circular(AppRadius.full),
+      border: Border.all(
+        color: AppColors.border,
+        width: AppDimensions.borderWidth,
+      ),
+    ),
+    child: const LinearProgressIndicator(
+      backgroundColor: AppColors.surface,
+      semanticsLabel: 'Memuat',
+    ),
+  );
 }

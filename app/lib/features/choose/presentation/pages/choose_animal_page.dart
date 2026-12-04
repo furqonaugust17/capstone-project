@@ -15,13 +15,9 @@ class ChooseAnimalPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => di<AnimalBloc>()..add(const LoadAnimals()),
-      child: Scaffold(
-        appBar: const CustomAppBar(title: 'HEWAN'),
-        backgroundColor: Colors.white,
-        body: Padding(
-          padding: const EdgeInsets.only(top: 24),
-          child: Center(child: ChooseSceneSection()),
-        ),
+      child: const Scaffold(
+        appBar: CustomAppBar(title: 'Pilih Hewan'),
+        body: SafeArea(top: false, child: ChooseSceneSection()),
       ),
     );
   }

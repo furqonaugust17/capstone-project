@@ -39,10 +39,16 @@ class _FakeClassificationRepository implements ClassificationRepository {
   }) => throw UnimplementedError();
 }
 
-Widget drawingHarness(DrawingController controller) {
+Widget drawingHarness(DrawingController controller, {double textScale = 1}) {
   final repository = _FakeDrawingRepository();
   return MaterialApp(
     theme: AppTheme.light(),
+    builder: (context, app) => MediaQuery(
+      data: MediaQuery.of(
+        context,
+      ).copyWith(textScaler: TextScaler.linear(textScale)),
+      child: app!,
+    ),
     home: MultiBlocProvider(
       providers: [
         BlocProvider(

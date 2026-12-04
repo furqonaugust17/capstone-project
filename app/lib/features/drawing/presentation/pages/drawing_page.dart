@@ -5,14 +5,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/features/classification/presentation/bloc/classification_bloc.dart';
 import 'package:app/features/drawing/presentation/bloc/focus/focus_cubit.dart';
 
 import '../widgets/drawing_canvas.dart';
+import 'package:app/shared/widgets/app_button.dart';
+import 'package:app/shared/widgets/confirm_dialog.dart';
 import 'package:app/shared/widgets/custom_app_bar.dart';
 import '../../domain/entities/brush.dart';
-import '../widgets/drawing_bottom_controls.dart';
-import '../widgets/drawing_finish_button.dart';
+import '../widgets/drawing_toolbar.dart';
 import '../widgets/drawing_example_dialog.dart';
 import '../bloc/drawing_cubit.dart';
 
@@ -58,9 +60,11 @@ class _DrawingPageState extends State<DrawingPage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => DrawingExampleDialog(
-        imagePath: widget.selectedAnimalEntity?.hintImageUrl ??
+        imagePath:
+            widget.selectedAnimalEntity?.hintImageUrl ??
             _exampleAssetPath(widget.selectedAnimalEntity?.name),
-        funFact: widget.selectedAnimalEntity?.funFact ??
+        funFact:
+            widget.selectedAnimalEntity?.funFact ??
             widget.selectedAnimalEntity?.description,
         drawingTips: widget.selectedAnimalEntity?.drawingTips,
       ),
@@ -128,13 +132,64 @@ class _DrawingPageState extends State<DrawingPage> {
     }
   }
 
+  Future<void> _confirmClear(DrawingCubit cubit) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Hapus gambarmu?',
+      message: 'Gambar yang dihapus tidak bisa kembali.',
+      cancelLabel: 'Jangan Hapus',
+      confirmLabel: 'Ya, hapus',
+    );
+    if (!confirmed || !mounted) return;
+    _canvasKey.currentState?.clear();
+    cubit.clear();
+  }
+
+  Future<void> _finishDrawing(ClassificationBloc classificationBloc) async {
+    final canvasImage = await _canvasKey.currentState?.captureImage();
+    if (canvasImage == null) {
+      _showSnackBar('Nothing to classify yet');
+      return;
+    }
+
+    final rawByteData = await canvasImage.toByteData(
+      format: ui.ImageByteFormat.rawRgba,
+    );
+    final rawImageBytes = rawByteData?.buffer.asUint8List();
+
+    final previewByteData = await canvasImage.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
+    final previewBytes = previewByteData?.buffer.asUint8List();
+
+    if (rawImageBytes == null || rawImageBytes.isEmpty) {
+      _showSnackBar('Nothing to classify yet');
+      return;
+    }
+
+    _pendingPreviewBytes = previewBytes ?? rawImageBytes;
+    _pendingWidth = canvasImage.width;
+    _pendingHeight = canvasImage.height;
+
+    classificationBloc.add(
+      ClassificationRequested(
+        imageBytes: rawImageBytes,
+        isRawRgba: true,
+        width: canvasImage.width,
+        height: canvasImage.height,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<DrawingCubit>();
     final classificationBloc = context.read<ClassificationBloc>();
     final controller = cubit.controller;
     final showExamplePreview = widget.drawingMode == 'thicken';
-    final exampleAssetPath = _exampleAssetPath(widget.selectedAnimalEntity?.name);
+    final exampleAssetPath = _exampleAssetPath(
+      widget.selectedAnimalEntity?.name,
+    );
     final traceImageUrl = widget.selectedAnimalEntity?.traceImageUrl;
 
     return BlocProvider<FocusCubit>(
@@ -143,44 +198,22 @@ class _DrawingPageState extends State<DrawingPage> {
         builder: (focusContext) {
           return Scaffold(
             appBar: CustomAppBar(
-              title: 'Ayo Gambar ${widget.selectedAnimalEntity?.name ?? 'Kucing'}!',
+              title:
+                  'Ayo Gambar ${widget.selectedAnimalEntity?.name ?? 'Kucing'}!',
               actions: [
-                GestureDetector(
-                  onTap: _showExampleDialog,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16, // AppSpacing.md
-                      vertical: 4,  // AppSpacing.xs
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3F3FA), // AppColors.surface
-                      borderRadius: BorderRadius.circular(24), // AppRadius.xl
-                      border: Border.all(color: const Color(0xFFE0E0E0)), // AppColors.border
-                    ),
-                    child: Row(
-                      children: [
-                        const CircleAvatar(
-                          radius: 14,
-                          backgroundColor: Color(0xFF4285F4), // AppColors.primary
-                          child: Icon(
-                            Icons.pets,
-                            color: Colors.white, // AppColors.textOnPrimary
-                            size: 16,
-                          ),
-                        ),
-                        const SizedBox(width: 8), // AppSpacing.sm
-                        const Text(
-                          'CONTOH',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontWeight: FontWeight.w700,
-                            fontSize: 16,
-                            color: Color(0xFF4285F4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                AppButton(
+                  label: 'Contoh',
+                  icon: Icons.visibility_rounded,
+                  variant: AppButtonVariant.secondary,
+                  height: 46,
+                  onPressed: _showExampleDialog,
+                ),
+                AppButton(
+                  label: 'Selesai',
+                  icon: Icons.check_rounded,
+                  variant: AppButtonVariant.success,
+                  height: 46,
+                  onPressed: () => _finishDrawing(classificationBloc),
                 ),
               ],
             ),
@@ -230,67 +263,24 @@ class _DrawingPageState extends State<DrawingPage> {
                     },
                   ),
 
-                  // Bottom-left custom controls
+                  // Tool strip over the left edge of the canvas
                   Positioned(
-                    left: 16,
-                    bottom: 24,
-                    child: ValueListenableBuilder<Brush>(
-                      valueListenable: controller.brushNotifier,
-                      builder: (context, brush, _) {
-                        return DrawingBottomControls(
-                          controller: controller,
-                          onClear: () {
-                            _canvasKey.currentState?.clear();
-                            cubit.clear();
+                    left: 12 + MediaQuery.paddingOf(context).left,
+                    top: AppSpacing.sm,
+                    bottom: AppSpacing.md,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ValueListenableBuilder<Brush>(
+                          valueListenable: controller.brushNotifier,
+                          builder: (context, brush, _) {
+                            return DrawingToolbar(
+                              controller: controller,
+                              onClear: () => _confirmClear(cubit),
+                            );
                           },
-                        );
-                      },
-                    ),
-                  ),
-
-                  // Floating finish button bottom-right
-                  Positioned(
-                    right: 16,
-                    bottom: 24,
-                    child: DrawingFinishButton(
-                      onPressed: () async {
-                        final canvasImage =
-                            await _canvasKey.currentState?.captureImage();
-                        if (canvasImage == null) {
-                          _showSnackBar('Nothing to classify yet');
-                          return;
-                        }
-
-                        final rawByteData = await canvasImage.toByteData(
-                          format: ui.ImageByteFormat.rawRgba,
-                        );
-                        final rawImageBytes =
-                            rawByteData?.buffer.asUint8List();
-
-                        final previewByteData = await canvasImage.toByteData(
-                          format: ui.ImageByteFormat.png,
-                        );
-                        final previewBytes =
-                            previewByteData?.buffer.asUint8List();
-
-                        if (rawImageBytes == null || rawImageBytes.isEmpty) {
-                          _showSnackBar('Nothing to classify yet');
-                          return;
-                        }
-
-                        _pendingPreviewBytes = previewBytes ?? rawImageBytes;
-                        _pendingWidth = canvasImage.width;
-                        _pendingHeight = canvasImage.height;
-
-                        classificationBloc.add(
-                          ClassificationRequested(
-                            imageBytes: rawImageBytes,
-                            isRawRgba: true,
-                            width: canvasImage.width,
-                            height: canvasImage.height,
-                          ),
-                        );
-                      },
+                        ),
+                      ),
                     ),
                   ),
 
@@ -315,13 +305,16 @@ class _DrawingPageState extends State<DrawingPage> {
                               'width': _pendingWidth,
                               'height': _pendingHeight,
                               'similarityPercent': similarityPercent,
-                              'animal': widget.selectedAnimalEntity, // pass full entity
+                              'animal': widget
+                                  .selectedAnimalEntity, // pass full entity
                               'predictionLabel': prediction.label,
                               'confidenceScore': prediction.confidence,
                               'duration': _stopwatch.elapsed.inSeconds,
                               // Actually startedAt should be when we loaded the page, or when drawing starts.
                               // Since we start the stopwatch at initState, we can use now() - stopwatch
-                              'startedAt': DateTime.now().subtract(_stopwatch.elapsed),
+                              'startedAt': DateTime.now().subtract(
+                                _stopwatch.elapsed,
+                              ),
                             },
                           );
                           _pendingPreviewBytes = null;

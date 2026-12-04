@@ -2,67 +2,74 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
+/// Baloo 2 for headings and buttons, Nunito for everything else.
 class AppTextStyles {
-  static TextStyle get displayLarge => TextStyle(
-    fontFamily: AppTypography.primaryFont,
-    fontSize: 40,
-    fontWeight: AppTypography.fwBold,
+  static const displayLarge = TextStyle(
+    fontFamily: AppTypography.headingFont,
+    fontSize: 56,
+    height: 1,
+    fontWeight: AppTypography.fwExtraBold,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get displayMedium => TextStyle(
-    fontFamily: AppTypography.primaryFont,
+  static const displayMedium = TextStyle(
+    fontFamily: AppTypography.headingFont,
     fontSize: 32,
+    height: 1.15,
+    fontWeight: AppTypography.fwExtraBold,
+    color: AppColors.textPrimary,
+  );
+
+  static const headingLarge = TextStyle(
+    fontFamily: AppTypography.headingFont,
+    fontSize: 26,
+    height: 1.15,
+    fontWeight: AppTypography.fwExtraBold,
+    color: AppColors.textPrimary,
+  );
+
+  static const headingMedium = TextStyle(
+    fontFamily: AppTypography.headingFont,
+    fontSize: 21,
+    height: 1.15,
     fontWeight: AppTypography.fwBold,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get headingLarge => TextStyle(
-    fontFamily: AppTypography.primaryFont,
-    fontSize: 24,
-    fontWeight: AppTypography.fwMedium,
+  static const titleLarge = TextStyle(
+    fontFamily: AppTypography.headingFont,
+    fontSize: 19,
+    height: 1.15,
+    fontWeight: AppTypography.fwBold,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get headingMedium => TextStyle(
-    fontFamily: AppTypography.primaryFont,
-    fontSize: 20,
-    fontWeight: AppTypography.fwMedium,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get titleLarge => TextStyle(
-    fontFamily: AppTypography.primaryFont,
-    fontSize: 18,
-    fontWeight: AppTypography.fwMedium,
-    color: AppColors.textPrimary,
-  );
-
-  static TextStyle get bodyLarge => TextStyle(
-    fontFamily: AppTypography.primaryFont,
+  static const bodyLarge = TextStyle(
+    fontFamily: AppTypography.bodyFont,
     fontSize: 16,
-    fontWeight: AppTypography.fwRegular,
+    fontWeight: AppTypography.fwBold,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get bodyMedium => TextStyle(
-    fontFamily: AppTypography.primaryFont,
+  static const bodyMedium = TextStyle(
+    fontFamily: AppTypography.bodyFont,
+    fontSize: 15,
+    fontWeight: AppTypography.fwBold,
+    color: AppColors.textSecondary,
+  );
+
+  static const caption = TextStyle(
+    fontFamily: AppTypography.bodyFont,
     fontSize: 14,
-    fontWeight: AppTypography.fwRegular,
+    fontWeight: AppTypography.fwExtraBold,
     color: AppColors.textSecondary,
   );
 
-  static TextStyle get caption => TextStyle(
-    fontFamily: AppTypography.primaryFont,
-    fontSize: 12,
-    fontWeight: AppTypography.fwRegular,
-    color: AppColors.textSecondary,
-  );
-
-  static TextStyle get button => TextStyle(
-    fontFamily: AppTypography.primaryFont,
-    fontSize: 16,
-    fontWeight: AppTypography.fwMedium,
+  static const button = TextStyle(
+    fontFamily: AppTypography.headingFont,
+    fontSize: 19,
+    height: 1.15,
+    fontWeight: AppTypography.fwBold,
     color: AppColors.textOnPrimary,
   );
 }

@@ -1,17 +1,42 @@
 'use strict';
+const { randomUUID } = require('crypto');
 const prisma = require('../../config/database');
-const { uploadToR2 } = require('../../utils/cloudflare');
+const { uploadToR2, deleteFromR2 } = require('../../utils/cloudflare');
+const { lockUser } = require('../../utils/lockUser');
+
+// A repeated submit of one drawing carries (almost) the same start time. Two
+// real drawings cannot start this close together.
+const DUPLICATE_WINDOW_MS = 2000;
 
 const createSession = async (userId, data, file) => {
   let imageUrl = null;
+  let imageKey = null;
   if (file) {
     const fileExtension = file.originalname.split('.').pop();
-    const key = `sessions/${userId}/${Date.now()}.${fileExtension}`;
-    imageUrl = await uploadToR2(file.buffer, key, file.mimetype);
+    // Unique per request: a discarded duplicate must not share the kept file.
+    imageKey = `sessions/${userId}/${randomUUID()}.${fileExtension}`;
+    imageUrl = await uploadToR2(file.buffer, imageKey, file.mimetype);
   }
+  const startedAt = new Date(data.startedAt);
 
   // Use a Prisma transaction to ensure both operations succeed or fail together
-  const sessionResult = await prisma.$transaction(async (tx) => {
+  const { session: sessionResult, isDuplicate } = await prisma.$transaction(async (tx) => {
+    await lockUser(tx, userId);
+
+    const existing = await tx.gameSession.findFirst({
+      where: {
+        userId,
+        animalId: data.animalId,
+        startedAt: {
+          gte: new Date(startedAt.getTime() - DUPLICATE_WINDOW_MS),
+          lte: new Date(startedAt.getTime() + DUPLICATE_WINDOW_MS),
+        },
+      },
+    });
+    if (existing) {
+      return { session: existing, isDuplicate: true };
+    }
+
     // 1. Create the game session
     const session = await tx.gameSession.create({
       data: {
@@ -24,7 +49,7 @@ const createSession = async (userId, data, file) => {
         focusScore: data.focusScore,
         drawingDuration: data.drawingDuration,
         imageUrl,
-        startedAt: new Date(data.startedAt),
+        startedAt,
       },
     });
 
@@ -72,9 +97,14 @@ const createSession = async (userId, data, file) => {
     }
 
 
-
-    return session;
+    return { session, isDuplicate: false };
   });
+
+  // Already counted: answer with the stored session and drop the extra image.
+  if (isDuplicate) {
+    if (imageKey) await deleteFromR2(imageKey);
+    return sessionResult;
+  }
 
   // Call adaptive learning logic after successful transaction
   try {

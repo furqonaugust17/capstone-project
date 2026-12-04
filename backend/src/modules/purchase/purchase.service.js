@@ -1,8 +1,12 @@
 'use strict';
 const prisma = require('../../config/database');
+const { lockUser } = require('../../utils/lockUser');
 
 const purchaseItem = async (userId, itemId) => {
   return await prisma.$transaction(async (tx) => {
+    // Without this, simultaneous purchases all pass the points check.
+    await lockUser(tx, userId);
+
     const item = await tx.shopItem.findUnique({ where: { id: itemId } });
     if (!item || !item.isActive) {
       const error = new Error('Shop item not found or unavailable');

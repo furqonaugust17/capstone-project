@@ -61,6 +61,6 @@ void main() {
     await tester.pumpWidget(testApp(const ShopPage()));
     // The fake user has 1234567 points.
     expect(find.text('Beli'), findsOneWidget);
-    expect(find.text('Kumpulkan 98765432 lagi'), findsOneWidget);
+    expect(find.text('Kurang 98765432'), findsOneWidget);
   });
 }

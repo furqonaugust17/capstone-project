@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -13,6 +14,7 @@ import 'package:app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:app/features/auth/presentation/bloc/auth_state.dart';
 import 'package:app/shared/widgets/app_message.dart';
 import 'package:app/shared/widgets/custom_app_bar.dart';
+import 'package:app/shared/widgets/app_loading.dart';
 
 class LeaderboardPage extends StatefulWidget {
   const LeaderboardPage({super.key});
@@ -36,15 +38,24 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
         top: false,
         child: BlocBuilder<LeaderboardCubit, LeaderboardState>(
           builder: (context, state) => switch (state) {
-            LeaderboardLoading() => const Center(
-              child: CircularProgressIndicator(),
+            LeaderboardLoading() => const AppLoading(
+              label: 'Memuat peringkat...',
+              cards: 2,
+              cardHeight: 250,
             ),
-            LeaderboardError() => AppMessage(
-              message: 'Gagal memuat: ${state.message}',
-              icon: Icons.cloud_off_rounded,
+            LeaderboardError() => AppMessage.failed(
+              title: 'Peringkat belum bisa dibuka',
               onRetry: () =>
                   context.read<LeaderboardCubit>().fetchLiveLeaderboard(),
             ),
+            LeaderboardLoaded() when state.liveRankings?.isEmpty ?? true =>
+              AppMessage(
+                title: 'Papan peringkat masih kosong',
+                message: 'Selesaikan satu gambar untuk masuk peringkat.',
+                icon: Icons.emoji_events_rounded,
+                actionLabel: 'Mulai Menggambar',
+                onAction: () => context.push('/choose'),
+              ),
             LeaderboardLoaded() => _buildBoard(context, state),
             _ => const SizedBox.shrink(),
           },

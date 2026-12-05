@@ -161,7 +161,7 @@ class _DrawingPageState extends State<DrawingPage> {
       if (!await _captureAndClassify(classificationBloc)) _setFinishing(false);
     } catch (error) {
       _setFinishing(false);
-      _showSnackBar('Gagal memproses gambar: $error');
+      _showSnackBar('Gambar belum bisa diproses. Coba lagi.');
     }
   }
 
@@ -171,7 +171,7 @@ class _DrawingPageState extends State<DrawingPage> {
   ) async {
     final canvasImage = await _canvasKey.currentState?.captureImage();
     if (canvasImage == null) {
-      _showSnackBar('Nothing to classify yet');
+      _showSnackBar('Belum ada gambar untuk dinilai.');
       return false;
     }
 
@@ -186,7 +186,7 @@ class _DrawingPageState extends State<DrawingPage> {
     final previewBytes = previewByteData?.buffer.asUint8List();
 
     if (rawImageBytes == null || rawImageBytes.isEmpty) {
-      _showSnackBar('Nothing to classify yet');
+      _showSnackBar('Belum ada gambar untuk dinilai.');
       return false;
     }
 
@@ -313,7 +313,7 @@ class _DrawingPageState extends State<DrawingPage> {
                   BlocListener<ClassificationBloc, ClassificationState>(
                     listener: (context, state) {
                       if (state is ClassificationLoading) {
-                        _showSnackBar('Classifying your drawing...');
+                        _showSnackBar('Sedang menilai gambarmu...');
                       } else if (state is ClassificationSuccess) {
                         final prediction = state.prediction;
                         final previewBytes = _pendingPreviewBytes;
@@ -348,7 +348,7 @@ class _DrawingPageState extends State<DrawingPage> {
                         }
                       } else if (state is ClassificationError) {
                         _setFinishing(false);
-                        _showSnackBar(state.message);
+                        _showSnackBar('Gambar belum bisa dinilai. Coba lagi.');
                       }
                     },
                     child: const SizedBox.shrink(),

@@ -14,6 +14,7 @@ import 'package:app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:app/features/auth/presentation/bloc/auth_state.dart';
 import 'package:app/injection/injection.dart';
 import 'package:go_router/go_router.dart';
+import 'package:app/shared/widgets/app_loading.dart';
 
 class ShopPage extends StatelessWidget {
   const ShopPage({super.key});
@@ -112,22 +113,30 @@ class _ShopViewState extends State<ShopView> {
 
   Widget _buildContent(BuildContext context, ShopState state, int points) {
     if (state is ShopLoading && state.isFirstFetch) {
-      return const Center(child: CircularProgressIndicator());
+      return const AppLoading(
+        label: 'Memuat toko...',
+        cards: 4,
+        cardHeight: 220,
+      );
     }
     if (state is ShopError) {
-      return AppMessage(
-        message: state.message,
-        icon: Icons.cloud_off_rounded,
+      return AppMessage.failed(
+        title: 'Toko belum bisa dibuka',
         onRetry: () => context.read<ShopCubit>().fetchItems(refresh: true),
       );
     }
     final items = state is ShopLoaded ? state.items : <ShopItemEntity>[];
     if (items.isEmpty) {
-      return const AppMessage(
-        message: 'Tidak ada item yang ditemukan.',
+      final filtered = state is ShopLoaded && state.selectedCategory != null;
+      return AppMessage(
+        title: filtered ? 'Belum ada barang di sini' : 'Toko masih kosong',
+        message: filtered
+            ? 'Lihat jenis barang lainnya dulu, ya.'
+            : 'Barang baru akan muncul di sini.',
         icon: Icons.storefront_rounded,
       );
     }
+    final owned = state is ShopLoaded ? state.ownedIds : const <String>{};
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -159,7 +168,12 @@ class _ShopViewState extends State<ShopView> {
             return ShopItemCard(
               item: item,
               points: points,
-              onTap: () => context.push('/shop/${item.id}', extra: item),
+              owned: owned.contains(item.id),
+              onTap: () async {
+                final shop = context.read<ShopCubit>();
+                await context.push('/shop/${item.id}', extra: item);
+                if (!shop.isClosed) await shop.refreshOwned();
+              },
             );
           },
         ),

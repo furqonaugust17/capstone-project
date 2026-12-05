@@ -62,10 +62,8 @@ class InventoryItemCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           AppButton(
-            label: isEquipped ? 'Lepas' : 'Gunakan',
-            variant: isEquipped
-                ? AppButtonVariant.secondary
-                : AppButtonVariant.primary,
+            label: isEquipped ? 'Dipakai' : 'Gunakan',
+            icon: isEquipped ? Icons.check_rounded : null,
             height: 44,
             expand: true,
             onPressed: onPressed,

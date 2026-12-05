@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_dimensions.dart';
@@ -20,6 +19,8 @@ import 'package:app/features/purchase/domain/entities/purchase_history_entity.da
 import 'package:app/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:app/features/auth/presentation/bloc/auth_state.dart';
 import 'package:app/features/auth/presentation/bloc/auth_event.dart';
+import 'package:app/shared/widgets/app_loading.dart';
+import 'package:app/core/utils/formatters.dart';
 
 class InventoryPage extends StatelessWidget {
   const InventoryPage({super.key});
@@ -99,17 +100,25 @@ class _InventoryViewState extends State<InventoryView>
                   _showPopup(context, 'Sukses', 'Item berhasil dilepas!');
                   context.read<AuthBloc>().add(AuthCheckRequested());
                 } else if (state is InventoryError) {
-                  _showPopup(context, 'Gagal', state.message, isError: true);
+                  _showPopup(
+                    context,
+                    'Gagal',
+                    'Periksa internetmu, lalu coba lagi.',
+                    isError: true,
+                  );
                 }
               },
               child: BlocBuilder<InventoryCubit, InventoryState>(
                 builder: (context, state) {
                   if (state is InventoryLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const AppLoading(
+                      label: 'Memuat inventaris...',
+                      cards: 3,
+                      cardHeight: 250,
+                    );
                   } else if (state is InventoryError) {
-                    return AppMessage(
-                      message: state.message,
-                      icon: Icons.cloud_off_rounded,
+                    return AppMessage.failed(
+                      title: 'Inventaris belum bisa dibuka',
                       onRetry: () {
                         if (_tabController.index == 0) {
                           context.read<InventoryCubit>().fetchInventory();
@@ -122,18 +131,14 @@ class _InventoryViewState extends State<InventoryView>
                       _tabController.index == 0) {
                     final items = state.items;
                     if (items.isEmpty) {
-                      return _buildEmptyState(
-                        'Kamu belum memiliki item apapun.',
-                      );
+                      return _buildEmptyState();
                     }
                     return _buildInventoryGrid(items);
                   } else if (state is PurchaseHistoryLoaded &&
                       _tabController.index == 1) {
                     final history = state.history;
                     if (history.isEmpty) {
-                      return _buildEmptyState(
-                        'Kamu belum pernah membeli item.',
-                      );
+                      return _buildEmptyState();
                     }
                     return _buildHistoryList(history);
                   }
@@ -181,7 +186,13 @@ class _InventoryViewState extends State<InventoryView>
     );
   }
 
-  Widget _buildEmptyState(String message) => AppMessage(message: message);
+  Widget _buildEmptyState() => AppMessage(
+    title: 'Belum ada item',
+    message: 'Item yang kamu beli akan tersimpan di sini.',
+    icon: Icons.inventory_2_rounded,
+    actionLabel: 'Buka Toko',
+    onAction: _openShop,
+  );
 
   Future<void> _openShop() async {
     final inventory = context.read<InventoryCubit>();
@@ -275,9 +286,7 @@ class _InventoryViewState extends State<InventoryView>
           return PurchaseHistoryTile(
             name: purchase.shopItem?.name ?? 'Item tidak diketahui',
             imageUrl: purchase.shopItem?.imageUrl,
-            date: DateFormat(
-              'dd MMMM yyyy, HH:mm',
-            ).format(purchase.purchasedAt.toLocal()),
+            date: formatDate(purchase.purchasedAt, withTime: true),
             price: purchase.priceAtPurchase,
           );
         },

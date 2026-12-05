@@ -6,6 +6,7 @@ import 'domain/repositories/shop_repository.dart';
 import 'domain/usecases/get_shop_item_detail_usecase.dart';
 import 'domain/usecases/get_shop_items_usecase.dart';
 import 'presentation/bloc/shop_cubit.dart';
+import '../inventory/domain/usecases/get_my_inventory_usecase.dart';
 
 Future<void> initShopFeature(GetIt di) async {
   // Data sources
@@ -23,5 +24,5 @@ Future<void> initShopFeature(GetIt di) async {
   di.registerLazySingleton(() => GetShopItemDetailUseCase(di<ShopRepository>()));
 
   // Blocs
-  di.registerFactory(() => ShopCubit(di<GetShopItemsUseCase>()));
+  di.registerFactory(() => ShopCubit(di<GetShopItemsUseCase>(), di<GetMyInventoryUseCase>()));
 }

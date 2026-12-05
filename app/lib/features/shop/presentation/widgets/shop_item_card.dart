@@ -14,6 +14,7 @@ import 'rarity_badge.dart';
 class ShopItemCard extends StatelessWidget {
   final ShopItemEntity item;
   final int points;
+  final bool owned;
 
   /// Opens the detail page, where the purchase happens.
   final VoidCallback onTap;
@@ -22,6 +23,7 @@ class ShopItemCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.points,
+    this.owned = false,
     required this.onTap,
   });
 
@@ -45,11 +47,20 @@ class ShopItemCard extends StatelessWidget {
           RarityBadge(rarity: item.rarity),
           PriceLabel(price: item.price),
           AppButton(
-            label: missing > 0 ? 'Kumpulkan $missing lagi' : 'Beli',
+            label: owned
+                ? 'Sudah punya'
+                : missing > 0
+                ? 'Kurang $missing'
+                : 'Beli',
+            icon: owned
+                ? Icons.check_rounded
+                : missing > 0
+                ? Icons.lock_rounded
+                : null,
             height: 44,
-            fontSize: missing > 0 ? 15 : 19,
+            fontSize: owned || missing > 0 ? 15 : 19,
             expand: true,
-            onPressed: missing > 0 ? null : onTap,
+            onPressed: owned || missing > 0 ? null : onTap,
           ),
           const SizedBox(height: AppRadius.xs),
         ],

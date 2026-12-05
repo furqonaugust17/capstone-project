@@ -42,7 +42,7 @@ void main() {
   testWidgets('shows the same score text and message', (tester) async {
     useScreen(tester, screenSizes[2]);
     await tester.pumpWidget(_result(1));
-    expect(find.text('76.9%'), findsOneWidget);
+    expect(find.text('76,9%'), findsOneWidget);
     expect(find.text('00:59'), findsOneWidget);
     expect(
       find.text('Bagus sekali! Ini terlihat seperti Lumba-lumba!'),

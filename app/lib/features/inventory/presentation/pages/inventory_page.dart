@@ -99,13 +99,6 @@ class _InventoryViewState extends State<InventoryView>
                 } else if (state is UnequipSuccess) {
                   _showPopup(context, 'Sukses', 'Item berhasil dilepas!');
                   context.read<AuthBloc>().add(AuthCheckRequested());
-                } else if (state is InventoryError) {
-                  _showPopup(
-                    context,
-                    'Gagal',
-                    'Periksa internetmu, lalu coba lagi.',
-                    isError: true,
-                  );
                 }
               },
               child: BlocBuilder<InventoryCubit, InventoryState>(
@@ -152,12 +145,7 @@ class _InventoryViewState extends State<InventoryView>
     );
   }
 
-  void _showPopup(
-    BuildContext context,
-    String title,
-    String message, {
-    bool isError = false,
-  }) {
+  void _showPopup(BuildContext context, String title, String message) {
     showDialog(
       context: context,
       builder: (context) {
@@ -165,7 +153,7 @@ class _InventoryViewState extends State<InventoryView>
           title: Text(
             title,
             style: AppTextStyles.headingLarge.copyWith(
-              color: isError ? AppColors.error : AppColors.primary,
+              color: AppColors.primary,
             ),
           ),
           content: Text(message, style: AppTextStyles.bodyLarge),

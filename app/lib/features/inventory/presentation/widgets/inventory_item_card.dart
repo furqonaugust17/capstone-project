@@ -40,7 +40,8 @@ class InventoryItemCard extends StatelessWidget {
           Expanded(child: ItemImage(url: item.itemImageUrl)),
           Text(
             item.itemName,
-            maxLines: 1,
+            maxLines: 2,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.titleLarge.copyWith(fontSize: 16),
           ),

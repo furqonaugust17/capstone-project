@@ -14,6 +14,7 @@ import 'package:app/features/animal/presentation/bloc/animal_event.dart';
 import 'package:app/features/animal/presentation/bloc/animal_state.dart';
 import 'package:app/features/choose/presentation/widgets/animal_pill.dart';
 import 'package:app/shared/widgets/app_message.dart';
+import 'package:app/shared/widgets/wavy_dashes.dart';
 
 class ChooseSceneSection extends StatelessWidget {
   const ChooseSceneSection({super.key});
@@ -75,7 +76,9 @@ class ChooseSceneSection extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.md),
+              const SizedBox(height: AppSpacing.xs),
+              const WavyDashes(width: 300),
+              const SizedBox(height: AppSpacing.sm),
               Flexible(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxHeight: 226),

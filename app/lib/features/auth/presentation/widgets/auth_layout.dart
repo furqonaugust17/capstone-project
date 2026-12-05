@@ -6,11 +6,13 @@ import 'package:app/core/theme/app_assets.dart';
 import 'package:app/core/theme/app_radius.dart';
 import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
+import 'package:app/shared/widgets/wavy_dashes.dart';
 
 /// Coloured hero panel on the left, scrollable form on the right.
 class AuthLayout extends StatelessWidget {
   final Color heroColor;
   final Color onHeroColor;
+  final Color waveColor;
   final String heroTitle;
   final String heroSubtitle;
   final Widget form;
@@ -20,6 +22,7 @@ class AuthLayout extends StatelessWidget {
     super.key,
     required this.heroColor,
     required this.onHeroColor,
+    required this.waveColor,
     required this.heroTitle,
     required this.heroSubtitle,
     required this.form,
@@ -70,6 +73,7 @@ class AuthLayout extends StatelessWidget {
                             color: onHeroColor,
                           ),
                         ),
+                        WavyDashes(width: 190, color: waveColor),
                         Text(
                           heroSubtitle,
                           textAlign: TextAlign.center,

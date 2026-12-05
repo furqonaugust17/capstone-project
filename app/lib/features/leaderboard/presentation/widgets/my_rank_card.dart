@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_radius.dart';
 import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
 import '../../domain/entities/my_rank_entity.dart';
+import 'package:app/core/utils/formatters.dart';
 
 class MyRankCard extends StatelessWidget {
   final MyRankEntity myRank;
@@ -42,10 +42,7 @@ class MyRankCard extends StatelessWidget {
               style: onPrimary,
             ),
           ),
-          Text(
-            '${NumberFormat('#,###').format(myRank.totalScore)} Poin',
-            style: onPrimary,
-          ),
+          Text('${formatNumber(myRank.totalScore)} Poin', style: onPrimary),
         ],
       ),
     );

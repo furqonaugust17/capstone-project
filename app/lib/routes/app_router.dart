@@ -82,6 +82,14 @@ class AppRouter {
         name: 'home',
         builder: (context, state) =>
             UpdateGate(cubit: di<UpdateCubit>(), child: const HomePage()),
+        // Nested so that going here from the result keeps Beranda underneath.
+        routes: [
+          GoRoute(
+            path: 'choose',
+            name: 'choose',
+            builder: (context, state) => const ChooseAnimalPage(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/result',
@@ -149,11 +157,6 @@ class AppRouter {
             ),
           );
         },
-      ),
-      GoRoute(
-        path: '/choose',
-        name: 'choose',
-        builder: (context, state) => const ChooseAnimalPage(),
       ),
       GoRoute(
         path: '/mode',

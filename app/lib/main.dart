@@ -6,6 +6,7 @@ import 'features/auth/presentation/bloc/auth_event.dart';
 import 'injection/injection.dart';
 import 'routes/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'package:app/core/utils/formatters.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,7 @@ Future<void> main() async {
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
   ]);
+  await initFormatters();
   await configureDependencies();
   runApp(const MyApp());
 }

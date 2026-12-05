@@ -76,6 +76,7 @@ class _RegisterPageState extends State<RegisterPage> {
         child: AuthLayout(
           heroColor: AppColors.accent,
           onHeroColor: AppColors.textPrimary,
+          waveColor: AppColors.textPrimary,
           heroTitle: 'Teman Baru!',
           heroSubtitle: 'Buat profil barumu sekarang!',
           formMaxWidth: 520,
@@ -130,7 +131,9 @@ class _RegisterPageState extends State<RegisterPage> {
                     prefixIcon: Icons.lock_outline_rounded,
                     obscureText: _obscurePassword,
                     suffixIcon: IconButton(
-                      tooltip: 'Tampilkan kata sandi',
+                      tooltip: _obscurePassword
+                          ? 'Tampilkan kata sandi'
+                          : 'Sembunyikan kata sandi',
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_rounded

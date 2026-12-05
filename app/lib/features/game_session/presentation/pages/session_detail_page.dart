@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_dimensions.dart';
@@ -14,6 +13,7 @@ import '../bloc/detail/session_detail_cubit.dart';
 import 'package:app/shared/widgets/app_card.dart';
 import 'package:app/shared/widgets/app_message.dart';
 import 'package:app/shared/widgets/custom_app_bar.dart';
+import 'package:app/core/utils/formatters.dart';
 
 class SessionDetailPage extends StatefulWidget {
   final String sessionId;
@@ -100,9 +100,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                     ),
                     _buildDetailRow(
                       'Waktu Bermain',
-                      DateFormat(
-                        'dd MMM yyyy, HH:mm:ss',
-                      ).format(session.startedAt.toLocal()),
+                      formatDate(session.startedAt, withTime: true),
                     ),
                   ],
                 ),

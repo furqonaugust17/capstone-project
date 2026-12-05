@@ -61,6 +61,7 @@ class _LoginPageState extends State<LoginPage> {
         child: AuthLayout(
           heroColor: AppColors.primary,
           onHeroColor: AppColors.textOnPrimary,
+          waveColor: AppColors.accent,
           heroTitle: 'Ayo Menggambar!',
           heroSubtitle: 'Belajar menggambar hewan jadi seru!',
           formMaxWidth: 440,
@@ -108,7 +109,9 @@ class _LoginPageState extends State<LoginPage> {
                   prefixIcon: Icons.lock_outline_rounded,
                   obscureText: _obscurePassword,
                   suffixIcon: IconButton(
-                    tooltip: 'Tampilkan kata sandi',
+                    tooltip: _obscurePassword
+                        ? 'Tampilkan kata sandi'
+                        : 'Sembunyikan kata sandi',
                     icon: Icon(
                       _obscurePassword
                           ? Icons.visibility_rounded

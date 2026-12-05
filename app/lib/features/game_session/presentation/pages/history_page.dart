@@ -2,7 +2,6 @@ import 'package:app/features/game_session/domain/entities/game_session_entity.da
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:app/core/theme/app_dimensions.dart';
 import 'package:app/core/theme/app_spacing.dart';
 import '../widgets/history_card.dart';
@@ -10,6 +9,8 @@ import '../bloc/history/history_cubit.dart';
 
 import 'package:app/shared/widgets/app_message.dart';
 import 'package:app/shared/widgets/custom_app_bar.dart';
+import 'package:app/shared/widgets/app_loading.dart';
+import 'package:app/core/utils/formatters.dart';
 
 class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
@@ -54,22 +55,28 @@ class _HistoryPageState extends State<HistoryPage> {
       body: BlocBuilder<HistoryCubit, HistoryState>(
         builder: (context, state) {
           if (state.status == HistoryStatus.loading && state.items.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            return const AppLoading(
+              label: 'Memuat galerimu...',
+              cards: 4,
+              cardHeight: 260,
+            );
           }
 
           if (state.status == HistoryStatus.error && state.items.isEmpty) {
-            return AppMessage(
-              message: 'Gagal memuat riwayat: ${state.errorMessage}',
-              icon: Icons.cloud_off_rounded,
+            return AppMessage.failed(
+              title: 'Galeri belum bisa dibuka',
               onRetry: () =>
                   context.read<HistoryCubit>().fetchHistory(refresh: true),
             );
           }
 
           if (state.status == HistoryStatus.success && state.items.isEmpty) {
-            return const AppMessage(
-              message: 'Belum ada riwayat bermain.',
+            return AppMessage(
+              title: 'Belum ada gambar',
+              message: 'Gambar pertamamu akan muncul di sini.',
               icon: Icons.photo_rounded,
+              actionLabel: 'Mulai Menggambar',
+              onAction: () => context.push('/choose'),
             );
           }
 
@@ -125,7 +132,7 @@ class _HistoryPageState extends State<HistoryPage> {
     return HistoryCard(
       imageUrl: item.imageUrl,
       title: item.animalName ?? 'Hewan',
-      date: DateFormat('dd MMMM yyyy').format(item.startedAt.toLocal()),
+      date: formatDate(item.startedAt),
       rating: _calculateRating(
         item.confidenceScore * 100,
         item.drawingDuration,

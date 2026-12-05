@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/shared/widgets/app_button.dart';
+import 'package:go_router/go_router.dart';
 
 class ResultActionButtons extends StatelessWidget {
   const ResultActionButtons({super.key});
@@ -18,7 +18,7 @@ class ResultActionButtons extends StatelessWidget {
             icon: Icons.list_rounded,
             variant: AppButtonVariant.secondary,
             expand: true,
-            onPressed: () => context.go('/'),
+            onPressed: () => context.go('/choose'),
           ),
         ),
         Expanded(

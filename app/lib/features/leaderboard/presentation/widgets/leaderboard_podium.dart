@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/core/theme/app_radius.dart';
@@ -7,6 +6,7 @@ import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
 import '../../domain/entities/leaderboard_entry_entity.dart';
 import 'leaderboard_avatar.dart';
+import 'package:app/core/utils/formatters.dart';
 
 class LeaderboardPodium extends StatelessWidget {
   final List<LeaderboardEntryEntity> topThree;
@@ -70,7 +70,7 @@ class LeaderboardPodium extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    NumberFormat('#,###').format(entry.totalScore),
+                    formatNumber(entry.totalScore),
                     style: AppTextStyles.bodyMedium.copyWith(
                       color: AppColors.textPrimary,
                     ),

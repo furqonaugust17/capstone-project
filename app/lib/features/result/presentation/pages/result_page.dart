@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:app/core/theme/app_colors.dart';
 import 'package:app/features/game_session/presentation/bloc/submit/submit_game_cubit.dart';
@@ -12,6 +11,7 @@ import 'package:app/shared/widgets/custom_app_bar.dart';
 import 'package:app/shared/widgets/points_pill.dart';
 
 import '../sections/result_scene_section.dart';
+import 'package:go_router/go_router.dart';
 
 class ResultPage extends StatefulWidget {
   final Uint8List? imageBytes;
@@ -65,7 +65,9 @@ class _ResultPageState extends State<ResultPage> {
       listener: (context, state) {
         if (state is SubmitGameError) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to save score: ${state.message}')),
+            const SnackBar(
+              content: Text('Skor belum tersimpan. Periksa internetmu.'),
+            ),
           );
         } else if (state is SubmitGameSuccess) {
           // Refresh user data so total points are updated!
@@ -81,7 +83,7 @@ class _ResultPageState extends State<ResultPage> {
             Scaffold(
               appBar: CustomAppBar(
                 title: 'Hasil Gambarmu',
-                onBack: () => context.go('/'),
+                onBack: () => context.go('/choose'),
                 actions: [PointsPill(label: '+${gameScore ?? '...'} Poin')],
               ),
               body: SafeArea(

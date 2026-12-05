@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app/core/theme/app_colors.dart';
@@ -13,6 +14,8 @@ import 'package:app/shared/widgets/custom_app_bar.dart';
 import 'package:app/features/statistics/presentation/bloc/statistics_cubit.dart';
 import 'package:app/features/statistics/presentation/bloc/statistics_state.dart';
 import 'package:app/injection/injection.dart';
+import 'package:app/shared/widgets/app_loading.dart';
+import 'package:app/core/utils/formatters.dart';
 
 class StatisticsPage extends StatelessWidget {
   const StatisticsPage({super.key});
@@ -32,8 +35,8 @@ class StatisticsView extends StatelessWidget {
   String _formatDrawingTime(int totalSeconds) {
     final minutes = totalSeconds ~/ 60;
     final seconds = totalSeconds % 60;
-    if (minutes > 0) return '$minutes menit $seconds detik';
-    return '$seconds detik';
+    if (minutes > 0) return '$minutes mnt $seconds dtk';
+    return '$seconds dtk';
   }
 
   @override
@@ -52,15 +55,25 @@ class StatisticsView extends StatelessWidget {
         top: false,
         child: BlocBuilder<StatisticsCubit, StatisticsState>(
           builder: (context, state) => switch (state) {
-            StatisticsLoading() => const Center(
-              child: CircularProgressIndicator(),
+            StatisticsLoading() => const AppLoading(
+              label: 'Memuat statistik...',
+              cards: 3,
+              cardHeight: 230,
             ),
-            StatisticsError() => AppMessage(
-              message: state.message,
-              icon: Icons.cloud_off_rounded,
+            StatisticsError() => AppMessage.failed(
+              title: 'Statistik belum bisa dibuka',
               onRetry: () =>
                   context.read<StatisticsCubit>().fetchMyStatistics(),
             ),
+            StatisticsLoaded(statistics: final data)
+                when data.totalGames == 0 =>
+              AppMessage(
+                title: 'Belum ada permainan',
+                message: 'Mainkan satu gambar, angkamu muncul di sini.',
+                icon: Icons.bar_chart_rounded,
+                actionLabel: 'Mulai Menggambar',
+                onAction: () => context.push('/choose'),
+              ),
             StatisticsLoaded() => _buildStatistics(context, state.statistics),
             _ => const SizedBox.shrink(),
           },
@@ -70,76 +83,92 @@ class StatisticsView extends StatelessWidget {
   }
 
   Widget _buildStatistics(BuildContext context, UserStatisticEntity data) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Leave room for the wide card below; scroll when even 130 is too tall.
-        final cardHeight = (constraints.maxHeight - 140).clamp(130.0, 190.0);
-        return RefreshIndicator(
-          onRefresh: () => context.read<StatisticsCubit>().fetchMyStatistics(),
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              AppDimensions.screenPaddingX,
-              AppSpacing.md,
-              AppDimensions.screenPaddingX,
-              AppDimensions.screenPaddingBottom,
+    final figures = [
+      (
+        Icons.sports_esports_rounded,
+        '${data.totalGames}',
+        'Permainan',
+        AppColors.primary,
+      ),
+      (
+        Icons.emoji_events_rounded,
+        formatNumber(data.highestScore),
+        'Skor tertinggi',
+        AppColors.onTintOrange,
+      ),
+      (
+        Icons.track_changes_rounded,
+        '${(data.averageFocus * 100).toStringAsFixed(0)}%',
+        'Fokus',
+        AppColors.success,
+      ),
+      (
+        Icons.timer_outlined,
+        _formatDrawingTime(data.totalDrawingTime),
+        'Waktu bermain',
+        AppColors.onTintPurple,
+      ),
+    ];
+
+    Widget row(int from) => Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.lg,
+        children: [
+          for (final (icon, value, label, color) in figures.sublist(
+            from,
+            from + 2,
+          ))
+            Expanded(
+              child: StatCard(
+                icon: icon,
+                value: value,
+                label: label,
+                color: color,
+              ),
             ),
-            children: [
-              Row(
+        ],
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) => RefreshIndicator(
+        onRefresh: () => context.read<StatisticsCubit>().fetchMyStatistics(),
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(
+            height: constraints.maxHeight,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.screenPaddingX,
+                AppSpacing.sm,
+                AppDimensions.screenPaddingX,
+                AppDimensions.screenPaddingBottom,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: AppSpacing.lg,
                 children: [
-                  for (final (icon, value, label, tint, color) in [
-                    (
-                      Icons.sports_esports_rounded,
-                      '${data.totalGames}',
-                      'Permainan',
-                      AppColors.secondary,
-                      AppColors.primary,
+                  Expanded(
+                    flex: 2,
+                    child: HeroStatCard(
+                      value: formatNumber(data.totalScore),
+                      label: 'Total skor',
                     ),
-                    (
-                      Icons.star_rounded,
-                      '${data.totalScore}',
-                      'Total skor',
-                      AppColors.tintYellow,
-                      AppColors.onTintYellow,
+                  ),
+                  Expanded(
+                    flex: 3,
+                    child: Column(
+                      spacing: AppSpacing.lg,
+                      children: [row(0), row(2)],
                     ),
-                    (
-                      Icons.emoji_events_rounded,
-                      '${data.highestScore}',
-                      'Skor tertinggi',
-                      AppColors.tintOrange,
-                      AppColors.onTintOrange,
-                    ),
-                    (
-                      Icons.track_changes_rounded,
-                      '${(data.averageFocus * 100).toStringAsFixed(0)}%',
-                      'Fokus',
-                      AppColors.successTint,
-                      AppColors.success,
-                    ),
-                  ])
-                    Expanded(
-                      child: StatCard(
-                        icon: icon,
-                        value: value,
-                        label: label,
-                        tint: tint,
-                        color: color,
-                        height: cardHeight,
-                      ),
-                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: AppSpacing.lg),
-              WideStatCard(
-                icon: Icons.timer_outlined,
-                label: 'Waktu bermain',
-                value: _formatDrawingTime(data.totalDrawingTime),
-              ),
-            ],
+            ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

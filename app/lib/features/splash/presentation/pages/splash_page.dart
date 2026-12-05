@@ -12,6 +12,7 @@ import '../../../../injection/injection.dart';
 import '../../../../shared/widgets/app_button.dart';
 import '../bloc/splash_cubit.dart';
 import '../bloc/splash_state.dart';
+import 'package:app/shared/widgets/wavy_dashes.dart';
 
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
@@ -45,6 +46,7 @@ class SplashPage extends StatelessWidget {
                           color: AppColors.primary,
                         ),
                       ),
+                      const WavyDashes(width: 180),
                       if (state is SplashLoading) ...[
                         _buildProgress(),
                         Text(

@@ -7,6 +7,7 @@ import 'package:app/core/theme/app_shadows.dart';
 import 'package:app/core/theme/app_spacing.dart';
 import 'package:app/core/theme/app_text_styles.dart';
 import 'package:app/shared/widgets/app_button.dart';
+import 'package:app/shared/widgets/wavy_dashes.dart';
 
 /// Mascot, title and start button. Scales down as one block on small screens.
 class HomeHeroSection extends StatelessWidget {
@@ -51,6 +52,10 @@ class HomeHeroSection extends StatelessWidget {
                       style: AppTextStyles.displayLarge.copyWith(
                         color: AppColors.primary,
                       ),
+                    ),
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: WavyDashes(width: 230),
                     ),
                     Text(
                       'Ayo belajar menggambar hewan lucu dengan cara yang '

@@ -1,4 +1,8 @@
 {
   "minVersionCode": 1,
-  "notes": ["Rilis pertama AniDraw."]
+  "notes": [
+    "Tampilan disamakan dengan desain baru: garis bergelombang dan halaman Statistik.",
+    "Toko menandai item yang sudah dimiliki dan nama item tampil lebih lengkap.",
+    "Tanggal, angka, dan pesan memakai bahasa Indonesia."
+  ]
 }

@@ -1,3 +1,4 @@
+import 'package:app/core/utils/formatters.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -124,7 +125,7 @@ class ResultSceneSection extends StatelessWidget {
                             Expanded(
                               child: ResultStatCard(
                                 title: 'Kemiripan',
-                                value: '${similarity.toStringAsFixed(1)}%',
+                                value: formatPercent(similarity),
                                 icon: Icons.track_changes_rounded,
                                 color: AppColors.tintBlue,
                               ),

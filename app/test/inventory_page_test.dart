@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,5 +76,16 @@ void main() {
     await tester.tap(find.text('Riwayat Pembelian'));
     await tester.pumpAndSettle();
     expect(find.text('-1000 Poin'), findsOneWidget);
+  });
+
+  testWidgets('a failed load is reported once, without a dialog', (
+    tester,
+  ) async {
+    useScreen(tester, screenSizes[2]);
+    await tester.pumpWidget(testApp(const InventoryPage()));
+    cubit.emit(const InventoryError('offline'));
+    await tester.pumpAndSettle();
+    expect(find.text('Inventaris belum bisa dibuka'), findsOneWidget);
+    expect(find.byType(Dialog), findsNothing);
   });
 }

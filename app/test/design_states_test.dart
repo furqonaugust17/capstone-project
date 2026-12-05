@@ -29,6 +29,7 @@ class _FakeLeaderboardCubit extends Cubit<LeaderboardState>
 void main() {
   test('writes numbers and dates the Indonesian way', () {
     expect(formatNumber(11469), '11.469');
+    expect(formatPercent(76.94), '76,9%');
     expect(formatDate(DateTime(2026, 6, 28)), '28 Juni 2026');
   });
 

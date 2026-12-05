@@ -40,7 +40,8 @@ class ShopItemCard extends StatelessWidget {
           Expanded(child: ItemImage(url: item.imageUrl)),
           Text(
             item.name,
-            maxLines: 1,
+            maxLines: 2,
+            textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.titleLarge.copyWith(fontSize: 16),
           ),

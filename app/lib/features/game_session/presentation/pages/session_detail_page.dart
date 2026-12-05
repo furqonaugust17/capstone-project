@@ -92,7 +92,7 @@ class _SessionDetailPageState extends State<SessionDetailPage> {
                     _buildDetailRow('Tebakan Model', session.predictionLabel),
                     _buildDetailRow(
                       'Confidence',
-                      '${(session.confidenceScore * 100).toStringAsFixed(1)}%',
+                      formatPercent(session.confidenceScore * 100),
                     ),
                     _buildDetailRow(
                       'Durasi Menggambar',
